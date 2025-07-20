@@ -132,15 +132,15 @@ public class ConnectionService {
         
         // Get connection info from registry
         ConnectionRegistry.ConnectionInfo connectionInfo = connectionRegistry.getConnection(environment.toLowerCase());
-        Map<String, Object> connectionInfoMap = new HashMap<>();
-        connectionInfoMap.put("name", connectionInfo.getName());
-        connectionInfoMap.put("url", connectionInfo.getUrl());
-        connectionInfoMap.put("username", connectionInfo.getUsername());
-        connectionInfoMap.put("role", connectionInfo.getRole());
-        connectionInfoMap.put("schema", connectionInfo.getSchema());
-        connectionInfoMap.put("maxPoolSize", connectionInfo.getMaxPoolSize());
-        connectionInfoMap.put("minIdle", connectionInfo.getMinIdle());
-        diagnostics.put("connectionInfo", connectionInfoMap);
+        diagnostics.put("connectionInfo", Map.of(
+            "name", connectionInfo.getName(),
+            "url", connectionInfo.getUrl(),
+            "username", connectionInfo.getUsername(),
+            "role", connectionInfo.getRole(),
+            "schema", connectionInfo.getSchema(),
+            "maxPoolSize", connectionInfo.getMaxPoolSize(),
+            "minIdle", connectionInfo.getMinIdle()
+        ));
         
         // Check if DataSource is available
         DataSource dataSource = getDataSourceForEnvironment(environment.toLowerCase());

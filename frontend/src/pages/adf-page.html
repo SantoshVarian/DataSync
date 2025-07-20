@@ -200,6 +200,8 @@
 
                     <!-- Action Buttons -->
                     <div class="action-buttons">
+                        <button type="button" class="btn-secondary" onclick="testConnection()">Test Connection</button>
+                        <button type="button" class="btn-secondary" onclick="saveDraft()">Save as Draft</button>
                         <button type="submit" class="btn-primary">Execute ADF Pipeline</button>
                     </div>
                 </form>
@@ -240,51 +242,5 @@
 
     <script src="../scripts/connection-helper.js"></script>
     <script src="../scripts/adf-script.js"></script>
-    
-    <script>
-        // Backend Auto-Start Function for ADF Page
-        async function checkAndStartBackend() {
-            console.log('🔍 ADF: Checking backend status...');
-            
-            try {
-                const response = await fetch('http://localhost:8080/api/health', {
-                    method: 'GET',
-                    signal: AbortSignal.timeout(5000)
-                });
-                
-                if (response.ok) {
-                    console.log('✅ ADF: Backend is already running');
-                    return true;
-                }
-            } catch (error) {
-                console.log('⚠️ ADF: Backend not responding, attempting to start...');
-            }
-            
-            try {
-                // Try launcher service first
-                const launcherResponse = await fetch('http://localhost:3001/start-backend', {
-                    method: 'POST',
-                    signal: AbortSignal.timeout(70000)
-                });
-                
-                if (launcherResponse.ok) {
-                    const result = await launcherResponse.json();
-                    if (result.success) {
-                        console.log('✅ ADF: Backend started via launcher');
-                        return true;
-                    }
-                }
-            } catch (error) {
-                console.log('⚠️ ADF: Launcher not available, backend may need manual start');
-            }
-            
-            return false;
-        }
-        
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', async function() {
-            await checkAndStartBackend();
-        });
-    </script>
 </body>
 </html>

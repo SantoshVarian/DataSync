@@ -1449,46 +1449,6 @@ select#database option {
     box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
 }
 
-/* Site Code Field Styles */
-select#siteCode {
-    transition: all 0.3s ease;
-}
-
-select#siteCode:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    background-color: #f8f9fa;
-}
-
-select#siteCode option {
-    padding: 8px;
-}
-
-/* Visual feedback for site code loading states */
-.site-code-loading {
-    background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 50%, #f8f9fa 100%);
-    background-size: 200% 100%;
-    animation: loading 1.5s ease-in-out infinite;
-}
-
-.site-code-success {
-    border-color: #28a745 !important;
-    background-color: #f8fff8 !important;
-    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
-}
-
-.site-code-error {
-    border-color: #dc3545 !important;
-    background-color: #f8d7da !important;
-    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
-}
-
-.site-code-warning {
-    border-color: #ffc107 !important;
-    background-color: #fff3cd !important;
-    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
-}
-
 /* Visual feedback for database loading error */
 .database-error {
     border-color: #dc3545 !important;
