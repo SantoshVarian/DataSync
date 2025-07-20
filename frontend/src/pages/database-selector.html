@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataSyncerX - Database Selector</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        select, button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        .error {
+            color: #dc3545;
+            margin-top: 10px;
+        }
+        .success {
+            color: #28a745;
+            margin-top: 10px;
+        }
+        .environment-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .environment-selector button {
+            width: auto;
+            padding: 8px 16px;
+            margin: 0;
+        }
+        .active-env {
+            background-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="header">DataSyncerX - Database Selector</h1>
+        
+        <div class="form-group">
+            <label>Select Environment:</label>
+            <div class="environment-selector">
+                <button onclick="setEnvironment('dev')" id="env-dev" class="active-env">Development</button>
+                <button onclick="setEnvironment('qa')" id="env-qa">QA</button>
+                <button onclick="setEnvironment('stg')" id="env-stg">Staging</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="databaseSelect">Available Databases:</label>
+            <select id="databaseSelect">
+                <option value="">Loading databases...</option>
+            </select>
+            <button onclick="refreshDatabases()">Refresh Database List</button>
+        </div>
+
+        <div class="form-group">
+            <button onclick="testConnection()">Test Database Connection</button>
+        </div>
+
+        <div id="message"></div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'http://localhost:8080/api';
+        let currentEnvironment = 'dev';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDatabases();
+        });
+
+        function setEnvironment(env) {
+            currentEnvironment = env;
+            
+            // Update button styles
+            document.querySelectorAll('.environment-selector button').forEach(btn => {
+                btn.classList.remove('active-env');
+            });
+            document.getElementById(`env-${env}`).classList.add('active-env');
+            
+            // Reload databases for new environment
+            loadDatabases();
+        }
+
+        function loadDatabases() {
+            const select = document.getElementById('databaseSelect');
+            const messageDiv = document.getElementById('message');
+            
+            // Show loading state
+            select.innerHTML = '<option value="">Loading databases...</option>';
+            select.disabled = true;
+            messageDiv.innerHTML = '<div class="loading">Loading databases for ' + currentEnvironment + ' environment...</div>';
+
+            // API endpoint - use environment-specific endpoint
+            const url = `${API_BASE_URL}/databases/environment/${currentEnvironment}`;
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                select.innerHTML = '<option value="">Select a database...</option>';
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    data.data.forEach(database => {
+                        const option = document.createElement('option');
+                        option.value = database;
+                        option.textContent = database;
+                        select.appendChild(option);
+                    });
+                    messageDiv.innerHTML = `<div class="success">Successfully loaded ${data.data.length} databases from ${currentEnvironment} environment</div>`;
+                } else {
+                    messageDiv.innerHTML = '<div class="error">No databases found or error in response</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading databases:', error);
+                select.innerHTML = '<option value="">Error loading databases</option>';
+                messageDiv.innerHTML = `<div class="error">Error loading databases: ${error.message}</div>`;
+            })
+            .finally(() => {
+                select.disabled = false;
+            });
+        }
+
+        function refreshDatabases() {
+            loadDatabases();
+        }
+
+        function testConnection() {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">Testing database connection...</div>';
+
+            // You can implement a connection test endpoint
+            const url = `${API_BASE_URL}/health/database`;
+
+            fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    messageDiv.innerHTML = '<div class="success">Database connection successful!</div>';
+                } else {
+                    messageDiv.innerHTML = '<div class="error">Database connection failed</div>';
+                }
+            })
+            .catch(error => {
+                messageDiv.innerHTML = `<div class="error">Connection test failed: ${error.message}</div>`;
+            });
+        }
+
+        // Handle database selection
+        document.getElementById('databaseSelect').addEventListener('change', function() {
+            const selectedDb = this.value;
+            if (selectedDb) {
+                document.getElementById('message').innerHTML = 
+                    `<div class="success">Selected database: <strong>${selectedDb}</strong> from <strong>${currentEnvironment}</strong> environment</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

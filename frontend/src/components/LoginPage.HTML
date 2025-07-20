@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="../styles/loginPage.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1 id="formTitle">Welcome Back</h1>
+            <p id="formSubtitle">Please enter your details to sign in</p>
+        </div>
+
+        <div class="form-mode-indicator">
+            <p id="modeIndicator">Existing User Login</p>
+        </div>
+        
+        <form id="loginForm" onsubmit="handleFormSubmit(event)">
+            <div class="form-group">
+                <label for="firstName">First Name <span class="required">*</span></label>
+                <input type="text" id="firstName" name="firstName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="lastName">Last Name <span class="required">*</span></label>
+                <input type="text" id="lastName" name="lastName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email ID <span class="required">*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="mobile">Mobile Number <span class="required">*</span></label>
+                <input type="tel" id="mobile" name="mobile" pattern="[0-9]{10}" required>
+            </div>
+
+            <!-- Password field for existing users -->
+            <div class="form-group" id="passwordGroup">
+                <label for="password">Password <span class="required">*</span></label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <!-- Confirm password field for new users -->
+            <div class="form-group hidden" id="confirmPasswordGroup">
+                <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                <input type="password" id="confirmPassword" name="confirmPassword">
+            </div>
+            
+            <button type="submit" class="login-button" id="submitButton">Login</button>
+        </form>
+
+        <div class="account-toggle">
+            <p id="toggleText">Don't have an account? 
+                <a href="#" class="toggle-link" id="toggleLink" onclick="toggleFormMode()">Create New Account</a>
+            </p>
+        </div>
+        
+        <div class="form-footer">
+            <p>By continuing, you agree to our Terms of Service and Privacy Policy</p>
+        </div>
+    </div>
+
+    <script src="../scripts/LoginPage.js"></script>
+</body>
+</html>

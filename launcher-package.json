@@ -1,0 +1,14 @@
+{
+  "name": "datasyncerx-launcher",
+  "version": "1.0.0",
+  "description": "Backend launcher service for DataSyncerX",
+  "main": "backend-launcher.js",
+  "scripts": {
+    "start": "node backend-launcher.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "child_process": "latest"
+  }
+}

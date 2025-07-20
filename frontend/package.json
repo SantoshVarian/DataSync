@@ -1,0 +1,21 @@
+{
+  "name": "datasyncer-x-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for DataSyncerX - Data Operations Hub",
+  "main": "src/pages/dashboard.html",
+  "scripts": {
+    "start": "live-server src/pages --port=3000 --host=localhost --open=/dashboard.html",
+    "dev": "live-server src/pages --port=3000 --host=localhost --open=/dashboard.html --watch=src",
+    "build": "echo 'Frontend build completed - static files ready'",
+    "test": "echo 'Frontend tests not configured yet'",
+    "serve": "http-server src/pages -p 3000 -o"
+  },
+  "keywords": ["frontend", "html", "css", "javascript", "dashboard"],
+  "author": "DataSyncerX Team",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2",
+    "http-server": "^14.1.1"
+  },
+  "dependencies": {}
+}

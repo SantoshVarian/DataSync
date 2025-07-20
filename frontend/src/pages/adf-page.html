@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Data Factory - Data Operations</title>
+    <link rel="stylesheet" href="../styles/operation-styles.css">
+</head>
+<body>
+    <!-- Header with User Info -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="dashboard.html" class="back-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15,18 9,12 15,6"></polyline>
+                    </svg>
+                    Data Operations Hub
+                </a>
+            </div>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span id="userInitials">JD</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="headerUserName">John Doe</span>
+                        <span class="user-email" id="userEmail">john.doe@company.com</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="operation-container">
+            <!-- Operation Header -->
+            <div class="operation-header">
+                <div class="operation-icon adf-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14,2 14,8 20,8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10,9 9,9 8,9"></polyline>
+                    </svg>
+                </div>
+                <div class="operation-info">
+                    <h1>Azure Data Factory</h1>
+                    <p>Configure and trigger ADF pipelines for data integration and transformation workflows</p>
+                </div>
+            </div>
+
+            <!-- Connection Configuration Form -->
+            <div class="config-section">
+                <h2>Database Connection Configuration</h2>
+                <form id="adfConfigForm" onsubmit="handleADFSubmit(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="region">Region <span class="required">*</span></label>
+                            <select id="region" name="region" required>
+                                <option value="">Select Region</option>
+                                <option value="DEV">DEV - Development</option>
+                                <option value="STG">STG - Staging</option>
+                                <option value="QA">QA - Quality Assurance</option>
+                            </select>
+                            <small class="form-help">Select the environment region</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="server">Server <span class="required">*</span></label>
+                            <input type="text" id="server" name="server" placeholder="Server will be auto-populated" readonly>
+                            <small class="form-help">Server endpoint (auto-populated based on region)</small>
+                        </div>
+
+                        <div class="form-group database-field-wrapper">
+                            <label for="database">Database <span class="required">*</span></label>
+                            <div class="input-group">
+                                <select id="database" name="database" required>
+                                    <option value="">Select Database</option>
+                                </select>
+                                <button type="button" class="btn-refresh" onclick="refreshDatabaseList()" title="Refresh database list">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23,4 23,10 17,10"></polyline>
+                                        <polyline points="1,20 1,14 7,14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <small class="form-help">Database name (auto-loaded based on region)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hostname">Hostname <span class="required">*</span></label>
+                            <input type="text" id="hostname" name="hostname" placeholder="e.g., server.domain.com, 192.168.1.100" required>
+                            <small class="form-help">Server hostname or IP address</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="warehouse">Warehouse <span class="required">*</span></label>
+                            <input type="text" id="warehouse" name="warehouse" placeholder="e.g., FLYWAY_WH" value="FLYWAY_WH" required>
+                            <small class="form-help">Data warehouse for ADF operations</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="username">Ingestion Username <span class="required">*</span></label>
+                            <input type="text" id="username" name="username" placeholder="Ingestion username" required>
+                            <small class="form-help">Username for data ingestion process</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ariaUserName">ARIA User Name <span class="required">*</span></label>
+                            <input type="text" id="ariaUserName" name="ariaUserName" placeholder="ARIA system username" required>
+                            <small class="form-help">Username for ARIA system access</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ariaUserPassword">ARIA User Password <span class="required">*</span></label>
+                            <input type="password" id="ariaUserPassword" name="ariaUserPassword" placeholder="ARIA system password" required>
+                            <small class="form-help">Password for ARIA system authentication</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="siteCode">Site Code <span class="required">*</span></label>
+                            <select id="siteCode" name="siteCode" required>
+                                <option value="">Select site code...</option>
+                            </select>
+                            <small class="form-help">Site identifier code for data operations</small>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Selection -->
+                    <div class="pipeline-section">
+                        <h3>Pipeline Configuration</h3>
+                        <div class="form-group">
+                            <label for="pipelineName">Pipeline Name <span class="required">*</span></label>
+                            <select id="pipelineName" name="pipelineName" required>
+                                <option value="">Select a pipeline</option>
+                                <option value="data-ingestion-pipeline">Data Ingestion Pipeline</option>
+                                <option value="etl-transformation-pipeline">ETL Transformation Pipeline</option>
+                                <option value="data-quality-pipeline">Data Quality Pipeline</option>
+                                <option value="incremental-load-pipeline">Incremental Load Pipeline</option>
+                                <option value="custom-pipeline">Custom Pipeline</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="customPipelineGroup" style="display: none;">
+                            <label for="customPipelineName">Custom Pipeline Name</label>
+                            <input type="text" id="customPipelineName" name="customPipelineName" placeholder="Enter custom pipeline name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="executionMode">Execution Mode</label>
+                            <select id="executionMode" name="executionMode">
+                                <option value="immediate">Immediate Execution</option>
+                                <option value="scheduled">Scheduled Execution</option>
+                                <option value="triggered">Event Triggered</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="advanced-section">
+                        <button type="button" class="toggle-advanced" onclick="toggleAdvanced()">
+                            <span>Advanced Options</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6,9 12,15 18,9"></polyline>
+                            </svg>
+                        </button>
+                        
+                        <div class="advanced-options" id="advancedOptions">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="timeout">Timeout (minutes)</label>
+                                    <input type="number" id="timeout" name="timeout" value="60" min="1" max="1440">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="retryCount">Retry Count</label>
+                                    <input type="number" id="retryCount" name="retryCount" value="3" min="0" max="10">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="priority">Priority</label>
+                                    <select id="priority" name="priority">
+                                        <option value="normal">Normal</option>
+                                        <option value="high">High</option>
+                                        <option value="low">Low</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="notifications">Email Notifications</label>
+                                    <input type="email" id="notifications" name="notifications" placeholder="notification@company.com">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="submit" class="btn-primary">Execute ADF Pipeline</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Status Section -->
+            <div class="status-section">
+                <h3>Pipeline Status</h3>
+                <div class="status-display" id="statusDisplay">
+                    <div class="status-item">
+                        <span class="status-label">Current Status:</span>
+                        <span class="status-value ready">Ready to Execute</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Execution:</span>
+                        <span class="status-value">Never</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Next Scheduled:</span>
+                        <span class="status-value">N/A</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Modal -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="loading-spinner"></div>
+            <h3 id="loadingText">Processing...</h3>
+            <p id="loadingDescription">Please wait while we execute your request</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/connection-helper.js"></script>
+    <script src="../scripts/adf-script.js"></script>
+    
+    <script>
+        // Backend Auto-Start Function for ADF Page
+        async function checkAndStartBackend() {
+            console.log('🔍 ADF: Checking backend status...');
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/health', {
+                    method: 'GET',
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    console.log('✅ ADF: Backend is already running');
+                    return true;
+                }
+            } catch (error) {
+                console.log('⚠️ ADF: Backend not responding, attempting to start...');
+            }
+            
+            try {
+                // Try launcher service first
+                const launcherResponse = await fetch('http://localhost:3001/start-backend', {
+                    method: 'POST',
+                    signal: AbortSignal.timeout(70000)
+                });
+                
+                if (launcherResponse.ok) {
+                    const result = await launcherResponse.json();
+                    if (result.success) {
+                        console.log('✅ ADF: Backend started via launcher');
+                        return true;
+                    }
+                }
+            } catch (error) {
+                console.log('⚠️ ADF: Launcher not available, backend may need manual start');
+            }
+            
+            return false;
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await checkAndStartBackend();
+        });
+    </script>
+</body>
+</html>

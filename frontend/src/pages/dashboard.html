@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Data Operations</title>
+    <link rel="stylesheet" href="../styles/dashboard-styles.css">
+</head>
+<body>
+    <!-- Header with User Info -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <h2>Data Operations Hub</h2>
+            </div>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span id="userInitials">JD</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="headerUserName">John Doe</span>
+                        <span class="user-email" id="userEmail">john.doe@company.com</span>
+                    </div>
+                    <div class="user-menu">
+                        <button class="menu-button" onclick="toggleUserMenu()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6,9 12,15 18,9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="#" onclick="showProfile()">Profile</a>
+                            <a href="#" onclick="showSettings()">Settings</a>
+                            <hr>
+                            <a href="#" onclick="logout()">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+        <div class="dashboard-container">
+            <div class="welcome-section">
+                <h1>Welcome to Data Operations Hub</h1>
+                <p>Select an operation to get started with your data processing tasks</p>
+            </div>
+
+            <!-- Global Connection Status -->
+            <div class="connection-status-widget" id="globalConnectionWidget">
+                <div class="connection-header">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9s10.3-3.9 14.2 0 3.9 10.3 0 14.2-10.3 3.9-14.2 0z"></path>
+                        <path d="M16.2 7.8l-8.4 8.4"></path>
+                        <path d="M7.8 7.8l8.4 8.4"></path>
+                    </svg>
+                    <h3>Snowflake Connection</h3>
+                </div>
+                <div class="connection-body">
+                    <div class="connection-info">
+                        <span class="connection-status" id="globalConnectionStatus">Not Connected</span>
+                        <span class="connection-details" id="globalConnectionDetails">Configure connection in ETL tab</span>
+                    </div>
+                    <button class="btn-reconnect" id="reconnectBtn" onclick="goToETLConnection()" style="display: none;">
+                        Reconnect
+                    </button>
+                </div>
+            </div>
+
+            <!-- Operation Cards -->
+            <div class="operations-grid">
+                <!-- ADF Option -->
+                <div class="operation-card" onclick="triggerADF()">
+                    <div class="card-icon adf-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10,9 9,9 8,9"></polyline>
+                        </svg>
+                    </div>
+                    <div class="card-content">
+                        <h3>Azure Data Factory</h3>
+                        <p>Trigger ADF pipelines for data integration and transformation workflows</p>
+                        <div class="card-status">
+                            <span class="status-indicator ready"></span>
+                            <span>Ready</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9,18 15,12 9,6"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- DV-ETL Option -->
+                <div class="operation-card" onclick="triggerDVETL()">
+                    <div class="card-icon dv-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                            <polyline points="7.5,4.21 12,6.81 16.5,4.21"></polyline>
+                            <polyline points="7.5,19.79 7.5,14.6 3,12"></polyline>
+                            <polyline points="21,12 16.5,14.6 16.5,19.79"></polyline>
+                        </svg>
+                    </div>
+                    <div class="card-content">
+                        <h3>DV-ETL Process</h3>
+                        <p>Execute Data Vault ETL operations for structured data processing</p>
+                        <div class="card-status">
+                            <span class="status-indicator ready"></span>
+                            <span>Ready</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9,18 15,12 9,6"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Power BI Option -->
+                <div class="operation-card" onclick="triggerPowerBI()">
+                    <div class="card-icon powerbi-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v18h18"></path>
+                            <path d="M18.7 8l-5.1-5.1c-.3-.3-.8-.3-1.1 0L6.7 8c-.3.3-.3.8 0 1.1l5.8 5.8c.3.3.8.3 1.1 0l5.1-5.8c.3-.3.3-.8 0-1.1z"></path>
+                            <path d="M9 18v-6h6v6"></path>
+                        </svg>
+                    </div>
+                    <div class="card-content">
+                        <h3>Power BI Dataset Refresh</h3>
+                        <p>Refresh Power BI datasets and update business intelligence reports</p>
+                        <div class="card-status">
+                            <span class="status-indicator ready"></span>
+                            <span>Ready</span>
+                        </div>
+                    </div>
+                    <div class="card-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9,18 15,12 9,6"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job History Section -->
+            <div class="job-history-section">
+                <div class="section-header">
+                    <h2>Recent Job History</h2>
+                    <div class="section-controls">
+                        <button class="btn-secondary" onclick="refreshJobHistory()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23,4 23,10 17,10"></polyline>
+                                <polyline points="1,20 1,14 7,14"></polyline>
+                                <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                            </svg>
+                            Refresh
+                        </button>
+                        <button class="btn-secondary" onclick="viewAllJobs()">View All</button>
+                    </div>
+                </div>
+
+                <div class="job-history-container">
+                    <!-- Job History Table -->
+                    <div class="job-table-wrapper">
+                        <table class="job-history-table" id="jobHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Job Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Triggered By</th>
+                                    <th>Start Time</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobHistoryBody">
+                                <!-- Sample Data - will be populated dynamically -->
+                                <tr class="job-row" data-job-id="job_001">
+                                    <td>
+                                        <div class="job-name-cell">
+                                            <span class="job-name">DAILY_SALES_ETL</span>
+                                            <span class="job-description">Daily sales data processing</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="job-type dv-etl">DV-ETL</span>
+                                    </td>
+                                    <td>
+                                        <span class="job-status success">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polyline points="20,6 9,17 4,12"></polyline>
+                                            </svg>
+                                            Completed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="user-info-cell">
+                                            <div class="user-avatar-small">
+                                                <span>JD</span>
+                                            </div>
+                                            <div class="user-details-small">
+                                                <span class="user-name-small">John Doe</span>
+                                                <span class="user-email-small">john.doe@company.com</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="time-cell">
+                                            <span class="time-primary">July 14, 2025</span>
+                                            <span class="time-secondary">10:30 AM</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="duration">2h 15m</span>
+                                    </td>
+                                    <td>
+                                        <div class="job-actions">
+                                            <button class="action-btn" onclick="viewJobDetails('job_001')" title="View Details">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                            </button>
+                                            <button class="action-btn" onclick="rerunJob('job_001')" title="Rerun Job">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polyline points="23,4 23,10 17,10"></polyline>
+                                                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr class="job-row" data-job-id="job_002">
+                                    <td>
+                                        <div class="job-name-cell">
+                                            <span class="job-name">CUSTOMER_DATA_SYNC</span>
+                                            <span class="job-description">Customer data synchronization</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="job-type adf">ADF</span>
+                                    </td>
+                                    <td>
+                                        <span class="job-status running">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                            </svg>
+                                            Running
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="user-info-cell">
+                                            <div class="user-avatar-small">
+                                                <span>AS</span>
+                                            </div>
+                                            <div class="user-details-small">
+                                                <span class="user-name-small">Alice Smith</span>
+                                                <span class="user-email-small">alice.smith@company.com</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="time-cell">
+                                            <span class="time-primary">July 14, 2025</span>
+                                            <span class="time-secondary">12:45 PM</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="duration running">1h 22m</span>
+                                    </td>
+                                    <td>
+                                        <div class="job-actions">
+                                            <button class="action-btn" onclick="viewJobDetails('job_002')" title="View Details">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                            </button>
+                                            <button class="action-btn" onclick="stopJob('job_002')" title="Stop Job">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <rect x="6" y="6" width="12" height="12"></rect>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="job-row" data-job-id="job_003">
+                                    <td>
+                                        <div class="job-name-cell">
+                                            <span class="job-name">POWERBI_SALES_REFRESH</span>
+                                            <span class="job-description">Power BI sales dashboard refresh</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="job-type powerbi">Power BI</span>
+                                    </td>
+                                    <td>
+                                        <span class="job-status failed">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                                            </svg>
+                                            Failed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="user-info-cell">
+                                            <div class="user-avatar-small">
+                                                <span>MB</span>
+                                            </div>
+                                            <div class="user-details-small">
+                                                <span class="user-name-small">Mike Brown</span>
+                                                <span class="user-email-small">mike.brown@company.com</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="time-cell">
+                                            <span class="time-primary">July 14, 2025</span>
+                                            <span class="time-secondary">09:15 AM</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="duration">45m</span>
+                                    </td>
+                                    <td>
+                                        <div class="job-actions">
+                                            <button class="action-btn" onclick="viewJobDetails('job_003')" title="View Details">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                            </button>
+                                            <button class="action-btn" onclick="rerunJob('job_003')" title="Rerun Job">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polyline points="23,4 23,10 17,10"></polyline>
+                                                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="job-row" data-job-id="job_004">
+                                    <td>
+                                        <div class="job-name-cell">
+                                            <span class="job-name">INVENTORY_ETL_PIPELINE</span>
+                                            <span class="job-description">Inventory data ETL processing</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="job-type dv-etl">DV-ETL</span>
+                                    </td>
+                                    <td>
+                                        <span class="job-status warning">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                            </svg>
+                                            Warning
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="user-info-cell">
+                                            <div class="user-avatar-small">
+                                                <span>SJ</span>
+                                            </div>
+                                            <div class="user-details-small">
+                                                <span class="user-name-small">Sarah Johnson</span>
+                                                <span class="user-email-small">sarah.johnson@company.com</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="time-cell">
+                                            <span class="time-primary">July 13, 2025</span>
+                                            <span class="time-secondary">11:20 PM</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="duration">3h 5m</span>
+                                    </td>
+                                    <td>
+                                        <div class="job-actions">
+                                            <button class="action-btn" onclick="viewJobDetails('job_004')" title="View Details">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                    <circle cx="12" cy="12" r="3"></circle>
+                                                </svg>
+                                            </button>
+                                            <button class="action-btn" onclick="rerunJob('job_004')" title="Rerun Job">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <polyline points="23,4 23,10 17,10"></polyline>
+                                                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Section -->
+            <div class="quick-stats">
+                <h2>Today's Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20,6 9,17 4,12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="successfulJobs">12</span>
+                            <span class="stat-label">Successful Jobs</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon running">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="runningJobs">3</span>
+                            <span class="stat-label">Currently Running</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon failed">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="failedJobs">2</span>
+                            <span class="stat-label">Failed Jobs</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon total">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-4"></path>
+                                <rect x="9" y="3" width="6" height="8" rx="1"></rect>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number" id="totalJobs">17</span>
+                            <span class="stat-label">Total Jobs Today</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Modal -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="loading-spinner"></div>
+            <h3 id="loadingText">Processing...</h3>
+            <p id="loadingDescription">Please wait while we execute your request</p>
+        </div>
+    </div>
+
+    <script src="../scripts/connection-helper.js"></script>
+    <script src="../scripts/dashboard-script.js"></script>
+</body>
+</html>

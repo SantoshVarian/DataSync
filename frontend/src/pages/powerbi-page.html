@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power BI Dataset Refresh - Data Operations</title>
+    <link rel="stylesheet" href="../styles/operation-styles.css">
+</head>
+<body>
+    <!-- Header with User Info -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="dashboard.html" class="back-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15,18 9,12 15,6"></polyline>
+                    </svg>
+                    Data Operations Hub
+                </a>
+            </div>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span id="userInitials">JD</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="headerUserName">John Doe</span>
+                        <span class="user-email" id="userEmail">john.doe@company.com</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="operation-container">
+            <!-- Operation Header -->
+            <div class="operation-header">
+                <div class="operation-icon powerbi-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18"></path>
+                        <path d="M18.7 8l-5.1-5.1c-.3-.3-.8-.3-1.1 0L6.7 8c-.3.3-.3.8 0 1.1l5.8 5.8c.3.3.8.3 1.1 0l5.1-5.8c.3-.3.3-.8 0-1.1z"></path>
+                        <path d="M9 18v-6h6v6"></path>
+                    </svg>
+                </div>
+                <div class="operation-info">
+                    <h1>Power BI Dataset Refresh</h1>
+                    <p>Configure and trigger Power BI dataset refreshes with custom data source connections</p>
+                </div>
+            </div>
+
+            <!-- Connection Configuration Form -->
+            <div class="config-section">
+                <h2>Data Source Connection Configuration</h2>
+                <form id="powerBIConfigForm" onsubmit="handlePowerBISubmit(event)">
+                    <!-- Data Source Selection -->
+                    <div class="datasource-section">
+                        <h3>Data Source Type</h3>
+                        <div class="datasource-grid">
+                            <div class="datasource-option" onclick="selectDataSource('sql-server')">
+                                <input type="radio" name="dataSource" value="sql-server" id="sqlServer">
+                                <label for="sqlServer">
+                                    <div class="option-icon">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                                        </svg>
+                                    </div>
+                                    <span>SQL Server</span>
+                                </label>
+                            </div>
+                            <div class="datasource-option" onclick="selectDataSource('snowflake')">
+                                <input type="radio" name="dataSource" value="snowflake" id="snowflake">
+                                <label for="snowflake">
+                                    <div class="option-icon">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 2l3.09 6.26L22 9l-5.91 5.69L17.16 22 12 19.52 6.84 22l1.07-7.31L2 9l6.91-.74L12 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <span>Snowflake</span>
+                                </label>
+                            </div>
+                            <div class="datasource-option" onclick="selectDataSource('azure-sql')">
+                                <input type="radio" name="dataSource" value="azure-sql" id="azureSQL">
+                                <label for="azureSQL">
+                                    <div class="option-icon">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M8 12l2 2 4-4"></path>
+                                        </svg>
+                                    </div>
+                                    <span>Azure SQL</span>
+                                </label>
+                            </div>
+                            <div class="datasource-option" onclick="selectDataSource('synapse')">
+                                <input type="radio" name="dataSource" value="synapse" id="synapse">
+                                <label for="synapse">
+                                    <div class="option-icon">
+                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                        </svg>
+                                    </div>
+                                    <span>Azure Synapse</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Connection Details -->
+                    <div class="connection-details" id="connectionDetails" style="display: none;">
+                        <h3>Connection Details</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="server">Server <span class="required">*</span></label>
+                                <input type="text" id="server" name="server" placeholder="e.g., myserver.database.windows.net" required>
+                                <small class="form-help">Database server endpoint</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="database">Database <span class="required">*</span></label>
+                                <input type="text" id="database" name="database" placeholder="e.g., PowerBIDataSource" required>
+                                <small class="form-help">Database name</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="schema">Schema <span class="required">*</span></label>
+                                <input type="text" id="schema" name="schema" placeholder="e.g., analytics, reporting" required>
+                                <small class="form-help">Schema containing your data</small>
+                            </div>
+
+                            <div class="form-group warehouse-field">
+                                <label for="warehouse">Warehouse</label>
+                                <input type="text" id="warehouse" name="warehouse" placeholder="e.g., ANALYTICS_WH">
+                                <small class="form-help">Data warehouse (Snowflake only)</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="username">Username <span class="required">*</span></label>
+                                <input type="text" id="username" name="username" placeholder="Database username" required>
+                                <small class="form-help">Authentication username</small>
+                            </div>
+
+                            <div class="form-group role-field">
+                                <label for="role">Role</label>
+                                <input type="text" id="role" name="role" placeholder="e.g., ANALYTICS_ROLE">
+                                <small class="form-help">Database role (optional)</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Power BI Configuration -->
+                    <div class="powerbi-section">
+                        <h3>Power BI Configuration</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="workspace">Workspace <span class="required">*</span></label>
+                                <select id="workspace" name="workspace" required>
+                                    <option value="">Select Workspace</option>
+                                    <option value="analytics-workspace">Analytics Workspace</option>
+                                    <option value="reporting-workspace">Reporting Workspace</option>
+                                    <option value="executive-dashboard">Executive Dashboard</option>
+                                    <option value="operations-workspace">Operations Workspace</option>
+                                    <option value="custom-workspace">Custom Workspace</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="customWorkspaceGroup" style="display: none;">
+                                <label for="customWorkspace">Custom Workspace Name</label>
+                                <input type="text" id="customWorkspace" name="customWorkspace" placeholder="Enter workspace name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dataset">Dataset <span class="required">*</span></label>
+                                <select id="dataset" name="dataset" required>
+                                    <option value="">Select Dataset</option>
+                                    <option value="sales-analytics">Sales Analytics</option>
+                                    <option value="financial-reporting">Financial Reporting</option>
+                                    <option value="operational-metrics">Operational Metrics</option>
+                                    <option value="customer-insights">Customer Insights</option>
+                                    <option value="custom-dataset">Custom Dataset</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="customDatasetGroup" style="display: none;">
+                                <label for="customDataset">Custom Dataset Name</label>
+                                <input type="text" id="customDataset" name="customDataset" placeholder="Enter dataset name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="refreshType">Refresh Type</label>
+                                <select id="refreshType" name="refreshType">
+                                    <option value="full">Full Refresh</option>
+                                    <option value="incremental">Incremental Refresh</option>
+                                    <option value="enhanced">Enhanced Refresh</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="refreshFrequency">Refresh Frequency</label>
+                                <select id="refreshFrequency" name="refreshFrequency">
+                                    <option value="manual">Manual (One-time)</option>
+                                    <option value="daily">Daily</option>
+                                    <option value="hourly">Hourly</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Selection -->
+                    <div class="reports-section">
+                        <h3>Reports to Update</h3>
+                        <div class="reports-grid">
+                            <div class="report-item">
+                                <input type="checkbox" id="executiveDashboard" name="reports" value="executive-dashboard">
+                                <label for="executiveDashboard">
+                                    <span class="report-name">Executive Dashboard</span>
+                                    <span class="report-description">High-level KPIs and metrics</span>
+                                </label>
+                            </div>
+                            <div class="report-item">
+                                <input type="checkbox" id="salesReport" name="reports" value="sales-report">
+                                <label for="salesReport">
+                                    <span class="report-name">Sales Performance Report</span>
+                                    <span class="report-description">Sales metrics and trends</span>
+                                </label>
+                            </div>
+                            <div class="report-item">
+                                <input type="checkbox" id="operationalReport" name="reports" value="operational-report">
+                                <label for="operationalReport">
+                                    <span class="report-name">Operational Analytics</span>
+                                    <span class="report-description">Process and efficiency metrics</span>
+                                </label>
+                            </div>
+                            <div class="report-item">
+                                <input type="checkbox" id="financialReport" name="reports" value="financial-report">
+                                <label for="financialReport">
+                                    <span class="report-name">Financial Analysis</span>
+                                    <span class="report-description">Revenue and cost analysis</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options -->
+                    <div class="advanced-section">
+                        <button type="button" class="toggle-advanced" onclick="toggleAdvanced()">
+                            <span>Advanced Refresh Options</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6,9 12,15 18,9"></polyline>
+                            </svg>
+                        </button>
+                        
+                        <div class="advanced-options" id="advancedOptions">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="maxRetries">Max Retries</label>
+                                    <input type="number" id="maxRetries" name="maxRetries" value="3" min="0" max="10">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="timeout">Timeout (minutes)</label>
+                                    <input type="number" id="timeout" name="timeout" value="120" min="30" max="480">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="priority">Priority</label>
+                                    <select id="priority" name="priority">
+                                        <option value="normal">Normal</option>
+                                        <option value="high">High</option>
+                                        <option value="low">Low</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="notificationEmail">Notification Email</label>
+                                    <input type="email" id="notificationEmail" name="notificationEmail" placeholder="powerbi-notifications@company.com">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="enableNotifications" name="enableNotifications">
+                                    Enable email notifications for refresh status
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="allowConcurrent" name="allowConcurrent">
+                                    Allow concurrent refreshes (experimental)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="button" class="btn-secondary" onclick="testConnection()">Test Connection</button>
+                        <button type="button" class="btn-secondary" onclick="validateDataset()">Validate Dataset</button>
+                        <button type="button" class="btn-secondary" onclick="saveDraft()">Save as Draft</button>
+                        <button type="submit" class="btn-primary">Start Dataset Refresh</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Status Section -->
+            <div class="status-section">
+                <h3>Refresh Status</h3>
+                <div class="status-display" id="statusDisplay">
+                    <div class="status-item">
+                        <span class="status-label">Current Status:</span>
+                        <span class="status-value ready">Ready to Refresh</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Refresh:</span>
+                        <span class="status-value">Never</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Success Rate:</span>
+                        <span class="status-value">N/A</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Next Scheduled:</span>
+                        <span class="status-value">N/A</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Modal -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="loading-spinner"></div>
+            <h3 id="loadingText">Processing...</h3>
+            <p id="loadingDescription">Please wait while we refresh your Power BI datasets</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="refresh-stats" id="refreshStats">
+                <span>Tables refreshed: <strong id="tablesRefreshed">0</strong></span>
+                <span>Reports updated: <strong id="reportsUpdated">0</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/connection-helper.js"></script>
+    <script src="../scripts/powerbi-script.js"></script>
+</body>
+</html>

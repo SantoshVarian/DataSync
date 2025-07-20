@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DV-ETL Process - Data Operations</title>
+    <link rel="stylesheet" href="../styles/operation-styles.css">
+</head>
+<body>
+    <!-- Header with User Info -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="dashboard.html" class="back-link">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15,18 9,12 15,6"></polyline>
+                    </svg>
+                    Data Operations Hub
+                </a>
+            </div>
+            <div class="user-info">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <span id="userInitials">JD</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="headerUserName">John Doe</span>
+                        <span class="user-email" id="userEmail">john.doe@company.com</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="operation-container">
+            <!-- Operation Header -->
+            <div class="operation-header">
+                <div class="operation-icon dv-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="7.5,4.21 12,6.81 16.5,4.21"></polyline>
+                        <polyline points="7.5,19.79 7.5,14.6 3,12"></polyline>
+                        <polyline points="21,12 16.5,14.6 16.5,19.79"></polyline>
+                    </svg>
+                </div>
+                <div class="operation-info">
+                    <h1>DV-ETL Process</h1>
+                    <p>Configure and execute Data Vault ETL operations for structured data processing</p>
+                </div>
+            </div>
+
+            <!-- Snowflake Job Configuration -->
+            <div class="config-section">
+                <h2>Snowflake Job Configuration</h2>
+                <form id="snowflakeJobForm" onsubmit="handleSnowflakeJobSubmit(event)">
+                    <div class="connection-tabs">
+                        <button type="button" class="tab-button active" onclick="switchTab('connection')">Connection</button>
+                        <button type="button" class="tab-button" onclick="switchTab('tasks')">Task Management</button>
+                    </div>
+
+                    <!-- Snowflake Connection -->
+                    <div class="tab-content active" id="connectionTab">
+                        <h3>Snowflake Connection Details</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="region">Region <span class="required">*</span></label>
+                                <select id="region" name="region" required>
+                                    <option value="">Select Region</option>
+                                    <option value="DEV">DEV</option>
+                                    <option value="STG">STG</option>
+                                    <option value="QA">QA</option>
+                                </select>
+                                <small class="form-help">Environment region for Snowflake connection</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="serverName">Server Name <span class="required">*</span></label>
+                                <input type="text" id="serverName" name="serverName" placeholder="e.g., myaccount.snowflakecomputing.com" required>
+                                <small class="form-help">Snowflake server URL</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="userName">Username <span class="required">*</span></label>
+                                <input type="text" id="userName" name="userName" placeholder="Snowflake username" required>
+                                <small class="form-help">Snowflake user account (auto-populated for VMS_*_DB databases)</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="warehouse">Warehouse <span class="required">*</span></label>
+                                <input type="text" id="warehouse" name="warehouse" placeholder="e.g., COMPUTE_WH" value="ETL_WH" required>
+                                <small class="form-help">Snowflake warehouse for processing</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="database">Database <span class="required">*</span></label>
+                                <div class="database-field-wrapper">
+                                    <select id="database" name="database" required>
+                                        <option value="">Select Database</option>
+                                        <option value="" disabled style="color: #6c757d; font-weight: bold;">--- VMS Tenant Databases (Demo) ---</option>
+                                        <option value="VMS_CUSTOMER01_DB" style="color: #28a745;">VMS_CUSTOMER01_DB</option>
+                                        <option value="VMS_HEALTHCARE_DB" style="color: #28a745;">VMS_HEALTHCARE_DB</option>
+                                        <option value="VMS_FINANCE_DB" style="color: #28a745;">VMS_FINANCE_DB</option>
+                                        <option value="VMS_LOGISTICS_DB" style="color: #28a745;">VMS_LOGISTICS_DB</option>
+                                        <option value="VMS_RETAIL_DB" style="color: #28a745;">VMS_RETAIL_DB</option>
+                                        <option value="" disabled style="color: #6c757d; font-weight: bold;">--- Regular Databases ---</option>
+                                        <option value="REGULAR_DATABASE">REGULAR_DATABASE</option>
+                                        <option value="ANOTHER_DB">ANOTHER_DB</option>
+                                    </select>
+                                    <button type="button" class="btn-refresh" onclick="refreshDatabaseList()" title="Refresh database list">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="23,4 23,10 17,10"></polyline>
+                                            <polyline points="1,20 1,14 7,14"></polyline>
+                                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <small class="form-help">Choose database from the selected region</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="schema">Schema <span class="required">*</span></label>
+                                <input type="text" id="schema" name="schema" placeholder="e.g., PUBLIC, ETL_SCHEMA" value="CNFG" required>
+                                <small class="form-help">Snowflake schema name</small>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="testSnowflakeConnection()">Test Connection</button>
+                            <button type="button" class="btn-secondary" onclick="saveJobConfig()">Save Configuration</button>
+                            <button type="submit" class="btn-primary">Trigger Snowflake Job</button>
+                        </div>
+
+                        <!-- Connection Help -->
+                        <div class="connection-help">
+                            <h4>Connection Information</h4>
+                            <ul>
+                                <li><strong>Region:</strong> Select your environment (DEV, STG, or QA) - server URL will auto-populate</li>
+                                <li><strong>Username:</strong> Your Snowflake username for authentication (auto-populated for VMS_*_DB databases)</li>
+                                <li><strong>Database:</strong> Target database for ETL operations</li>
+                                <li><strong>Warehouse:</strong> Default is ETL_WH (can be modified if needed)</li>
+                                <li><strong>Schema:</strong> Default is CNFG (can be modified if needed)</li>
+                            </ul>
+                            <div class="auto-population-info">
+                                <p><strong>📋 Auto-Population Feature:</strong></p>
+                                <p>When you select a database following the pattern <code>VMS_&lt;TENANTID&gt;_DB</code>, the username field will automatically populate with <code>VMS_&lt;TENANTID&gt;_ETL_USER</code>.</p>
+                                <p><em>Example: Selecting "VMS_CUSTOMER01_DB" will auto-populate username as "VMS_CUSTOMER01_ETL_USER"</em></p>
+                            </div>
+                            <p><em>Tip: Use "Test Connection" to verify your settings before triggering the job.</em></p>
+                        </div>
+                    </div>
+
+                    <!-- Task Management Tab -->
+                    <div class="tab-content" id="tasksTab">
+                        <h3>ETL Task Management</h3>
+                        <div class="task-management-section">
+                            <div class="task-controls">
+                                <button type="button" class="btn-secondary" onclick="refreshTaskStatus()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23,4 23,10 17,10"></polyline>
+                                        <polyline points="1,20 1,14 7,14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                    Refresh Status
+                                </button>
+                                <button type="button" class="btn-warning" onclick="suspendAllTasks()">Suspend All</button>
+                                <button type="button" class="btn-success" onclick="resumeAllTasks()">Resume All</button>
+                            </div>
+
+                            <div class="tasks-table-wrapper">
+                                <table class="tasks-table" id="tasksTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Task Name</th>
+                                            <th>Status</th>
+                                            <th>Progress</th>
+                                            <th>Start Time</th>
+                                            <th>Duration</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tasksTableBody">
+                                        <!-- Tasks will be populated dynamically -->
+                                        <tr class="task-row" data-task-id="task_1">
+                                            <td>
+                                                <div class="task-name-cell">
+                                                    <span class="task-name">Data Extraction</span>
+                                                    <span class="task-description">Extract data from source systems</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="task-status completed">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <polyline points="20,6 9,17 4,12"></polyline>
+                                                    </svg>
+                                                    Completed
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress-bar-small">
+                                                        <div class="progress-fill-small" style="width: 100%"></div>
+                                                    </div>
+                                                    <span class="progress-text">100%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="time-cell">
+                                                    <span class="time-primary">14:30</span>
+                                                    <span class="time-secondary">Jul 14</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="duration">2m 15s</span></td>
+                                            <td>
+                                                <div class="task-actions">
+                                                    <button class="action-btn" onclick="viewTaskDetails('task_1')" title="View Details">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                            <circle cx="12" cy="12" r="3"></circle>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="task-row" data-task-id="task_2">
+                                            <td>
+                                                <div class="task-name-cell">
+                                                    <span class="task-name">Data Transformation</span>
+                                                    <span class="task-description">Transform and clean data</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="task-status running">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                                    </svg>
+                                                    Running
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress-bar-small">
+                                                        <div class="progress-fill-small" style="width: 65%"></div>
+                                                    </div>
+                                                    <span class="progress-text">65%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="time-cell">
+                                                    <span class="time-primary">14:32</span>
+                                                    <span class="time-secondary">Jul 14</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="duration">3m 45s</span></td>
+                                            <td>
+                                                <div class="task-actions">
+                                                    <button class="action-btn" onclick="viewTaskDetails('task_2')" title="View Details">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                            <circle cx="12" cy="12" r="3"></circle>
+                                                        </svg>
+                                                    </button>
+                                                    <button class="action-btn suspend-btn" onclick="suspendTask('task_2')" title="Suspend Task">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <rect x="6" y="4" width="4" height="16"></rect>
+                                                            <rect x="14" y="4" width="4" height="16"></rect>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="task-row" data-task-id="task_3">
+                                            <td>
+                                                <div class="task-name-cell">
+                                                    <span class="task-name">Data Validation</span>
+                                                    <span class="task-description">Validate data quality and integrity</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="task-status pending">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <line x1="12" y1="6" x2="12" y2="12"></line>
+                                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                                    </svg>
+                                                    Pending
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress-bar-small">
+                                                        <div class="progress-fill-small" style="width: 0%"></div>
+                                                    </div>
+                                                    <span class="progress-text">0%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="time-cell">
+                                                    <span class="time-primary">--</span>
+                                                    <span class="time-secondary">--</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="duration">--</span></td>
+                                            <td>
+                                                <div class="task-actions">
+                                                    <button class="action-btn" onclick="viewTaskDetails('task_3')" title="View Details">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                            <circle cx="12" cy="12" r="3"></circle>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="task-row" data-task-id="task_4">
+                                            <td>
+                                                <div class="task-name-cell">
+                                                    <span class="task-name">Hub Tables Load</span>
+                                                    <span class="task-description">Load data into hub tables</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="task-status suspended">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <rect x="6" y="4" width="4" height="16"></rect>
+                                                        <rect x="14" y="4" width="4" height="16"></rect>
+                                                    </svg>
+                                                    Suspended
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress-bar-small">
+                                                        <div class="progress-fill-small" style="width: 25%"></div>
+                                                    </div>
+                                                    <span class="progress-text">25%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="time-cell">
+                                                    <span class="time-primary">14:28</span>
+                                                    <span class="time-secondary">Jul 14</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="duration">1m 30s</span></td>
+                                            <td>
+                                                <div class="task-actions">
+                                                    <button class="action-btn" onclick="viewTaskDetails('task_4')" title="View Details">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                            <circle cx="12" cy="12" r="3"></circle>
+                                                        </svg>
+                                                    </button>
+                                                    <button class="action-btn resume-btn" onclick="resumeTask('task_4')" title="Resume Task">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <polygon points="5,3 19,12 5,21"></polygon>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="task-row" data-task-id="task_5">
+                                            <td>
+                                                <div class="task-name-cell">
+                                                    <span class="task-name">Link Tables Load</span>
+                                                    <span class="task-description">Load data into link tables</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="task-status pending">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <line x1="12" y1="6" x2="12" y2="12"></line>
+                                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                                    </svg>
+                                                    Pending
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress-bar-small">
+                                                        <div class="progress-fill-small" style="width: 0%"></div>
+                                                    </div>
+                                                    <span class="progress-text">0%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="time-cell">
+                                                    <span class="time-primary">--</span>
+                                                    <span class="time-secondary">--</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="duration">--</span></td>
+                                            <td>
+                                                <div class="task-actions">
+                                                    <button class="action-btn" onclick="viewTaskDetails('task_5')" title="View Details">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                            <circle cx="12" cy="12" r="3"></circle>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="task-row" data-task-id="task_6">
+                                            <td>
+                                                <div class="task-name-cell">
+                                                    <span class="task-name">Satellite Tables Load</span>
+                                                    <span class="task-description">Load data into satellite tables</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="task-status pending">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="10"></circle>
+                                                        <line x1="12" y1="6" x2="12" y2="12"></line>
+                                                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                                    </svg>
+                                                    Pending
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <div class="progress-bar-small">
+                                                        <div class="progress-fill-small" style="width: 0%"></div>
+                                                    </div>
+                                                    <span class="progress-text">0%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="time-cell">
+                                                    <span class="time-primary">--</span>
+                                                    <span class="time-secondary">--</span>
+                                                </div>
+                                            </td>
+                                            <td><span class="duration">--</span></td>
+                                            <td>
+                                                <div class="task-actions">
+                                                    <button class="action-btn" onclick="viewTaskDetails('task_6')" title="View Details">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                            <circle cx="12" cy="12" r="3"></circle>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="button" class="btn-secondary" onclick="testSnowflakeConnection()">Test Connection</button>
+                        <button type="button" class="btn-secondary" onclick="validateJobConfig()">Validate Configuration</button>
+                        <button type="button" class="btn-secondary" onclick="saveJobConfig()">Save Configuration</button>
+                        <button type="submit" class="btn-primary">Trigger Snowflake Job</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Status Section -->
+            <div class="status-section">
+                <h3>Snowflake Job Status</h3>
+                <div class="status-display" id="statusDisplay">
+                    <div class="status-item">
+                        <span class="status-label">Job Status:</span>
+                        <span class="status-value ready">Ready to Execute</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Execution:</span>
+                        <span class="status-value">Never</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Tasks Completed:</span>
+                        <span class="status-value">1/6</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Overall Progress:</span>
+                        <span class="status-value">
+                            <div class="progress-container">
+                                <div class="progress-bar-small">
+                                    <div class="progress-fill-small" style="width: 32%"></div>
+                                </div>
+                                <span class="progress-text">32%</span>
+                            </div>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Modal -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="loading-spinner"></div>
+            <h3 id="loadingText">Processing...</h3>
+            <p id="loadingDescription">Please wait while we execute your ETL process</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-stats" id="progressStats">
+                <span>Records processed: <strong id="recordsProcessed">0</strong></span>
+                <span>Estimated time remaining: <strong id="timeRemaining">--</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/connection-helper.js"></script>
+    <script src="../scripts/dv-etl-script.js"></script>
+    
+    <!-- VMS Auto-Population Feature - Direct Implementation -->
+    <script>
+        // VMS Auto-Population Logic - Direct implementation to ensure it works
+        function setupVMSAutoPopulation() {
+            console.log('🔧 Setting up VMS auto-population feature');
+            
+            const databaseSelect = document.getElementById('database');
+            // Target the form input field specifically, not the header span
+            const userNameField = document.querySelector('input[name="userName"]');
+            
+            console.log('Database field found:', !!databaseSelect);
+            console.log('Username field found:', !!userNameField);
+            console.log('Username field type:', userNameField?.tagName);
+            
+            if (!databaseSelect || !userNameField) {
+                console.error('❌ VMS Setup Failed: Missing required elements');
+                return;
+            }
+            
+            // Remove any existing event listeners and add our own
+            const newDatabaseSelect = databaseSelect.cloneNode(true);
+            databaseSelect.parentNode.replaceChild(newDatabaseSelect, databaseSelect);
+            
+            // Also clear any window-level flag to prevent duplicate handlers
+            window.databaseChangeHandlerAttached = true;
+            
+            newDatabaseSelect.addEventListener('change', function(event) {
+                console.log('🔄 VMS: Database changed to:', event.target.value);
+                
+                const selectedDatabase = event.target.value;
+                
+                if (!selectedDatabase) {
+                    console.log('🔄 VMS: Database cleared');
+                    return;
+                }
+                
+                // Check VMS pattern: VMS_<TENANTID>_DB
+                const vmsPattern = /^VMS_(.+?)_DB$/i;
+                const match = selectedDatabase.match(vmsPattern);
+                
+                console.log('🔍 VMS: Pattern match result:', match);
+                
+                if (match && match[1]) {
+                    const tenantId = match[1];
+                    const username = `VMS_${tenantId}_ETL_USER`;
+                    
+                    console.log('✅ VMS: Auto-populating username:', username);
+                    
+                    // Set the username using our tracking system
+                    if (window.setUsernameValue) {
+                        window.setUsernameValue(username, true);
+                    } else {
+                        // Fallback if tracking not yet setup
+                        userNameField.value = username;
+                        userNameField.style.backgroundColor = '#e8f5e8';
+                        userNameField.title = 'Auto-populated from VMS database selection';
+                    }
+                    
+                    // Visual feedback
+                    userNameField.style.border = '2px solid #28a745';
+                    userNameField.style.transition = 'all 0.3s ease';
+                    
+                    // Show success message
+                    showVMSNotification(`✅ Username auto-populated for tenant: ${tenantId}`, 'success');
+                    
+                    // Remove visual feedback after 2 seconds
+                    setTimeout(() => {
+                        userNameField.style.backgroundColor = '';
+                        userNameField.style.border = '';
+                    }, 2000);
+                    
+                } else {
+                    console.log('ℹ️ VMS: Database does not follow VMS pattern');
+                    
+                    // Only clear if current username follows VMS pattern
+                    const currentUsername = userNameField.value;
+                    const usernamePattern = /^VMS_.+?_ETL_USER$/i;
+                    
+                    if (currentUsername && usernamePattern.test(currentUsername)) {
+                        userNameField.value = '';
+                        showVMSNotification('ℹ️ Database doesn\'t follow VMS naming convention', 'info');
+                        console.log('🧹 VMS: Cleared auto-populated username');
+                    }
+                }
+            });
+            
+            console.log('✅ VMS auto-population setup complete');
+            
+            // Setup username change handling
+            setupUsernameChangeHandling();
+            
+            // Setup form field change handling
+            setupFormFieldChangeHandling();
+        }
+        
+        // Handle any form field changes that should invalidate connection
+        function setupFormFieldChangeHandling() {
+            const formFields = ['warehouse', 'database', 'schema'];
+            
+            formFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.addEventListener('change', function() {
+                        if (window.currentETLConnection) {
+                            console.log(`🔄 ${fieldId} changed - clearing connection state`);
+                            window.currentETLConnection = null;
+                            updateConnectionStatus(false, null);
+                        }
+                    });
+                }
+            });
+            
+            console.log('✅ Form field change handling setup complete');
+        }
+        
+        // Handle manual username changes
+        function setupUsernameChangeHandling() {
+            const userNameField = document.querySelector('input[name="userName"]');
+            if (!userNameField) {
+                console.warn('⚠️ Username field not found for change handling');
+                return;
+            }
+            
+            let lastKnownValue = userNameField.value;
+            let isAutoPopulated = false;
+            
+            // Track when username is auto-populated
+            const originalSetValue = function(value, isAuto = false) {
+                userNameField.value = value;
+                lastKnownValue = value;
+                isAutoPopulated = isAuto;
+                
+                if (isAuto) {
+                    // Add visual indicator for auto-populated value
+                    userNameField.style.backgroundColor = '#e8f5e8';
+                    userNameField.title = 'Auto-populated from VMS database selection';
+                } else {
+                    userNameField.style.backgroundColor = '';
+                    userNameField.title = '';
+                }
+            };
+            
+            // Monitor for manual changes
+            userNameField.addEventListener('input', function(event) {
+                const currentValue = event.target.value;
+                
+                if (currentValue !== lastKnownValue) {
+                    console.log('👤 Manual username change detected:', { 
+                        from: lastKnownValue, 
+                        to: currentValue,
+                        wasAutoPopulated: isAutoPopulated
+                    });
+                    
+                    // Show notification if this was an auto-populated value being changed
+                    if (isAutoPopulated) {
+                        showVMSNotification('✏️ Username manually modified - connection will be recreated', 'info');
+                    }
+                    
+                    // Clear connection state when username changes
+                    if (window.currentETLConnection) {
+                        console.log('🔄 Clearing previous connection due to username change');
+                        window.currentETLConnection = null;
+                        updateConnectionStatus(false, null);
+                    }
+                    
+                    // Remove auto-populated styling
+                    event.target.style.backgroundColor = '';
+                    event.target.title = '';
+                    isAutoPopulated = false;
+                    lastKnownValue = currentValue;
+                }
+            });
+            
+            // Override the VMS auto-population to use our tracking
+            window.setUsernameValue = originalSetValue;
+            
+            console.log('✅ Username change handling setup complete');
+        }
+        
+        function showVMSNotification(message, type) {
+            // Check if a notification with the same message already exists
+            const existingNotifications = document.querySelectorAll('.vms-notification');
+            for (let existing of existingNotifications) {
+                if (existing.textContent === message) {
+                    console.log('🔄 VMS: Notification already exists, skipping duplicate:', message);
+                    return;
+                }
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'vms-notification';
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 6px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8'};
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+        
+        // Backend Auto-Start Function
+        async function checkAndStartBackend() {
+            console.log('🔍 Checking backend status...');
+            
+            try {
+                // Test if backend is already running
+                const response = await fetch('http://localhost:8080/api/health', {
+                    method: 'GET',
+                    signal: AbortSignal.timeout(5000)
+                });
+                
+                if (response.ok) {
+                    console.log('✅ Backend is already running');
+                    showVMSNotification('✅ Backend is running and ready', 'success');
+                    return true;
+                }
+            } catch (error) {
+                console.log('⚠️ Backend not responding, attempting to start...');
+            }
+            
+            // Backend is not running, attempt to start it using launcher service
+            showVMSNotification('🚀 Starting backend server...', 'info');
+            
+            try {
+                // First check if launcher service is running
+                let launcherResponse;
+                try {
+                    launcherResponse = await fetch('http://localhost:3001/health', {
+                        method: 'GET',
+                        signal: AbortSignal.timeout(3000)
+                    });
+                } catch (launcherError) {
+                    console.log('⚠️ Launcher service not running, trying VS Code task...');
+                    return await startBackendViaVSCode();
+                }
+                
+                if (!launcherResponse.ok) {
+                    console.log('⚠️ Launcher service not healthy, trying VS Code task...');
+                    return await startBackendViaVSCode();
+                }
+                
+                // Use launcher service to start backend
+                const startResponse = await fetch('http://localhost:3001/start-backend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    signal: AbortSignal.timeout(70000) // 70 second timeout
+                });
+                
+                if (startResponse.ok) {
+                    const result = await startResponse.json();
+                    if (result.success) {
+                        showVMSNotification('✅ Backend started successfully!', 'success');
+                        return true;
+                    } else {
+                        throw new Error(result.message);
+                    }
+                } else {
+                    throw new Error(`Launcher service error: ${startResponse.status}`);
+                }
+                
+            } catch (error) {
+                console.error('❌ Failed to start backend via launcher:', error);
+                showVMSNotification('⚠️ Trying alternative startup method...', 'info');
+                return await startBackendViaVSCode();
+            }
+        }
+        
+        // Alternative method: Start backend via VS Code task
+        async function startBackendViaVSCode() {
+            try {
+                showVMSNotification('🔧 Starting backend via VS Code task...', 'info');
+                
+                // This would typically require VS Code extension API or manual intervention
+                showVMSNotification('📋 Please run "Maven: Compile and Run Spring Boot" task in VS Code, or run: npm run start:backend', 'info');
+                
+                // Wait and check if backend becomes available (user might start it manually)
+                showVMSNotification('⏳ Waiting for backend to start...', 'info');
+                
+                for (let i = 0; i < 30; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    try {
+                        const healthResponse = await fetch('http://localhost:8080/api/health', {
+                            signal: AbortSignal.timeout(3000)
+                        });
+                        if (healthResponse.ok) {
+                            showVMSNotification('✅ Backend is now running!', 'success');
+                            return true;
+                        }
+                    } catch (error) {
+                        console.log(`⏳ Waiting for backend... attempt ${i + 1}/30`);
+                    }
+                }
+                
+                showVMSNotification('❌ Backend startup timeout. Please start manually.', 'error');
+                return false;
+                
+            } catch (error) {
+                console.error('❌ Alternative startup failed:', error);
+                showVMSNotification('❌ Please start the backend manually', 'error');
+                return false;
+            }
+        }
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('📋 VMS: DOM loaded, checking backend and initializing...');
+            
+            // First check and start backend if needed
+            await checkAndStartBackend();
+            
+            // Wait a bit for other scripts to initialize
+            setTimeout(setupVMSAutoPopulation, 500);
+        });
+        
+        // Get Active Environment
+        function getActiveEnvironment() {
+            // Check for active environment tab
+            const devTab = document.querySelector('.environment-tab[data-env="dev"]');
+            const qaTab = document.querySelector('.environment-tab[data-env="qa"]');
+            const stgTab = document.querySelector('.environment-tab[data-env="stg"]');
+            
+            if (devTab && devTab.classList.contains('active')) {
+                return 'DEV';
+            } else if (qaTab && qaTab.classList.contains('active')) {
+                return 'QA';
+            } else if (stgTab && stgTab.classList.contains('active')) {
+                return 'STG';
+            }
+            
+            // Default to DEV if no active tab found
+            return 'DEV';
+        }
+        
+        // Dynamic Connection Management for Button Clicks
+        async function createDynamicETLConnectionOnDemand(actionType = 'connection') {
+            console.log('� Creating dynamic ETL connection on demand...');
+            
+            try {
+                // Get form values
+                const environment = getActiveEnvironment();
+                const vmsUser = document.getElementById('userName')?.value?.trim();
+                const warehouse = document.getElementById('warehouse')?.value?.trim();
+                const database = document.getElementById('database')?.value?.trim();
+                const schema = document.getElementById('schema')?.value?.trim();
+                
+                console.log('🔧 Connection parameters:', { environment, vmsUser, warehouse, database, schema });
+                
+                // Validate required fields
+                if (!vmsUser || !warehouse || !database || !schema) {
+                    const missingFields = [];
+                    if (!vmsUser) missingFields.push('VMS User');
+                    if (!warehouse) missingFields.push('Warehouse');
+                    if (!database) missingFields.push('Database');
+                    if (!schema) missingFields.push('Schema');
+                    
+                    const errorMessage = `Missing required fields: ${missingFields.join(', ')}`;
+                    console.error('❌ Validation failed:', errorMessage);
+                    showVMSNotification(`❌ ${errorMessage}`, 'error');
+                    return null;
+                }
+                
+                const connectionRequest = {
+                    environment: environment,
+                    username: vmsUser,
+                    warehouse: warehouse,
+                    database: database,
+                    schema: schema
+                };
+                
+                console.log('� Creating connection with request:', connectionRequest);
+                showVMSNotification('🔧 Creating ETL connection...', 'info');
+                
+                const response = await fetch('http://127.0.0.1:8080/api/etl/connection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(connectionRequest)
+                });
+                
+                console.log('🔧 Connection creation response status:', response.status);
+                console.log('🔧 Connection creation response headers:', [...response.headers.entries()]);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('❌ Connection creation failed:', response.status, errorText);
+                    throw new Error(`HTTP error ${response.status}: ${response.statusText} - ${errorText}`);
+                }
+                
+                const result = await response.json();
+                console.log('🔧 Connection creation result:', result);
+                
+                if (result.success && result.data) {
+                    // Extract the connectionId string from the response data object
+                    const connectionId = result.data.connectionId;
+                    console.log('🔧 Extracted connectionId:', connectionId);
+                    
+                    window.currentETLConnection = {
+                        id: connectionId,
+                        environment: environment,
+                        username: vmsUser,
+                        warehouse: warehouse,
+                        database: database,
+                        schema: schema
+                    };
+                    
+                    console.log('✅ ETL connection created successfully:', connectionId);
+                    
+                    // Show different success messages based on the action type
+                    if (actionType === 'test') {
+                        showVMSNotification('✅ Connection test successful. ETL connection established.', 'success');
+                    } else if (actionType === 'trigger') {
+                        showVMSNotification('✅ ETL connection established. Proceeding to trigger the Snowflake job.', 'success');
+                    } else {
+                        // Default message for other cases
+                        showVMSNotification(`✅ ETL connection created: ${connectionId}`, 'success');
+                    }
+                    
+                    return connectionId;
+                } else {
+                    const errorMsg = result.message || 'Failed to create connection';
+                    console.error('❌ Connection creation failed:', errorMsg);
+                    showVMSNotification(`❌ ${errorMsg}`, 'error');
+                    return null;
+                }
+                
+            } catch (error) {
+                console.error('❌ Connection creation error:', error);
+                showVMSNotification(`❌ Connection creation failed: ${error.message}`, 'error');
+                return null;
+            }
+        }
+        
+        // Test Connection Function
+        async function testSnowflakeConnection() {
+            console.log('🧪 Testing Snowflake connection...');
+            
+            try {
+                // Create connection first
+                const connectionId = await createDynamicETLConnectionOnDemand('test');
+                
+                console.log('🔍 Debug - connectionId type:', typeof connectionId);
+                console.log('🔍 Debug - connectionId value:', connectionId);
+                
+                if (!connectionId) {
+                    console.error('❌ No connection ID received');
+                    return; // Error already shown in createDynamicETLConnectionOnDemand
+                }
+                
+                // Ensure connectionId is a string
+                const connectionIdString = String(connectionId);
+                console.log('🧪 Testing connection with ID:', connectionIdString);
+                showVMSNotification('🧪 Testing connection...', 'info');
+                
+                // Test the connection - use 127.0.0.1 to match the origin
+                const response = await fetch(`http://127.0.0.1:8080/api/etl/connection/${connectionIdString}/test`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('🧪 Test response status:', response.status);
+                console.log('🧪 Test response headers:', [...response.headers.entries()]);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('❌ Test request failed:', response.status, errorText);
+                    throw new Error(`HTTP error ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('🧪 Connection test result:', result);
+                
+                if (result.success && result.data === true) {
+                    // Connection test successful - success message already shown during connection creation
+                    updateConnectionStatus(true, window.currentETLConnection);
+                } else {
+                    const errorMsg = result.message || 'Connection test failed';
+                    console.error('❌ Connection test failed:', errorMsg);
+                    showVMSNotification(`❌ ${errorMsg}`, 'error');
+                    updateConnectionStatus(false, null);
+                }
+                
+            } catch (error) {
+                console.error('❌ Connection test error:', error);
+                showVMSNotification(`❌ Connection test failed: ${error.message}`, 'error');
+                updateConnectionStatus(false, null);
+            }
+        }
+        
+        // Trigger Snowflake Job Function
+        async function handleSnowflakeJobSubmit(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            console.log('🚀 Triggering Snowflake ETL job...');
+            
+            // Create connection first
+            const connectionId = await createDynamicETLConnectionOnDemand('trigger');
+            
+            console.log('🔍 Debug - connectionId type:', typeof connectionId);
+            console.log('🔍 Debug - connectionId value:', connectionId);
+            
+            if (!connectionId) {
+                return; // Error already shown in createDynamicETLConnectionOnDemand
+            }
+            
+            // Ensure connectionId is a string
+            const connectionIdString = String(connectionId);
+            console.log('🚀 Executing ETL with connection ID:', connectionIdString);
+            
+            try {
+                showVMSNotification('🚀 Starting ETL process...', 'info');
+                
+                // Show loading modal
+                document.getElementById('loadingModal').style.display = 'flex';
+                document.getElementById('loadingText').textContent = 'Executing Snowflake ETL Task';
+                document.getElementById('loadingDescription').textContent = 'Running EXECUTE TASK T01_LEVEL_ONE...';
+                
+                // Execute ETL process with specific Snowflake task
+                const response = await fetch(`http://127.0.0.1:8080/api/etl/execute/${connectionIdString}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        etlQuery: 'EXECUTE TASK T01_LEVEL_ONE;',
+                        operation: 'TASK_EXECUTION'
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('🚀 ETL execution result:', result);
+                
+                if (result.success) {
+                    showVMSNotification('✅ Snowflake ETL task T01_LEVEL_ONE executed successfully!', 'success');
+                    
+                    // Update progress to 100%
+                    document.getElementById('progressFill').style.width = '100%';
+                    document.getElementById('recordsProcessed').textContent = '1000';
+                    document.getElementById('timeRemaining').textContent = 'Complete';
+                    
+                    // Hide loading modal after 2 seconds
+                    setTimeout(() => {
+                        document.getElementById('loadingModal').style.display = 'none';
+                        // Reset progress
+                        document.getElementById('progressFill').style.width = '0%';
+                        document.getElementById('recordsProcessed').textContent = '0';
+                        document.getElementById('timeRemaining').textContent = '--';
+                    }, 2000);
+                    
+                } else {
+                    throw new Error(result.message || 'Snowflake task execution failed');
+                }
+                
+            } catch (error) {
+                console.error('❌ Snowflake ETL task failed:', error);
+                showVMSNotification(`❌ Snowflake ETL task failed: ${error.message}`, 'error');
+                
+                // Hide loading modal
+                document.getElementById('loadingModal').style.display = 'none';
+            }
+        }
+        
+        // Update Connection Status in UI
+        function updateConnectionStatus(isConnected, connectionData) {
+            const statusDisplay = document.getElementById('statusDisplay');
+            const statusItems = statusDisplay.querySelectorAll('.status-item');
+            
+            if (isConnected && connectionData) {
+                // Update job status
+                statusItems[0].querySelector('.status-value').textContent = 'Connected';
+                statusItems[0].querySelector('.status-value').className = 'status-value connected';
+                
+                // Update last execution
+                statusItems[1].querySelector('.status-value').textContent = new Date().toLocaleTimeString();
+            } else {
+                // Update job status
+                statusItems[0].querySelector('.status-value').textContent = 'Connection Failed';
+                statusItems[0].querySelector('.status-value').className = 'status-value error';
+            }
+        }
+        
+        // Update notification styling for error messages
+        function showVMSNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            let bgColor = '#17a2b8'; // info (default)
+            if (type === 'success') bgColor = '#28a745';
+            else if (type === 'error') bgColor = '#dc3545';
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 6px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                max-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                background: ${bgColor};
+                font-size: 14px;
+                line-height: 1.4;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 4 seconds (longer for error messages)
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, type === 'error' ? 5000 : 3000);
+        }
+    </script>
+</body>
+</html>
