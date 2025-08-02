@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration Management Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        .button:hover { background: #0056b3; }
+        .results { margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 3px; font-family: monospace; white-space: pre-wrap; }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Configuration Management Test</h1>
+        <p>Test the new properties-based configuration system for Azure Data Factory</p>
+
+        <div class="section">
+            <h2>1. Available Regions</h2>
+            <button class="button" onclick="loadRegions()">Load Available Regions</button>
+            <div id="regionsResult" class="results"></div>
+        </div>
+
+        <div class="section">
+            <h2>2. Region Configuration</h2>
+            <select id="regionSelect">
+                <option value="dev">DEV</option>
+                <option value="stg">STG</option>
+                <option value="qa">QA</option>
+            </select>
+            <button class="button" onclick="loadConfiguration()">Load Configuration</button>
+            <div id="configResult" class="results"></div>
+        </div>
+
+        <div class="section">
+            <h2>3. Pipeline Execution Test</h2>
+            <select id="pipelineRegion">
+                <option value="dev">DEV</option>
+                <option value="stg">STG</option>
+                <option value="qa">QA</option>
+            </select>
+            <button class="button" onclick="testPipelineExecution()">Execute Test Pipeline</button>
+            <div id="pipelineResult" class="results"></div>
+        </div>
+
+        <div class="section">
+            <h2>4. Configuration Summary</h2>
+            <div class="results">
+✅ Common Configuration Properties: Shared settings for all environments
+✅ Region-Specific Properties: DEV, STG, QA environment configurations  
+✅ Dynamic Configuration Loading: Runtime loading based on region selection
+✅ Azure Data Factory Integration: Region-aware pipeline parameter injection
+✅ Configuration Service: Centralized configuration management with fallback support
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'http://localhost:8080/api/adf/pipeline';
+
+        async function loadRegions() {
+            const resultDiv = document.getElementById('regionsResult');
+            resultDiv.textContent = 'Loading regions...';
+            
+            try {
+                const response = await fetch(`${BASE_URL}/regions`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.textContent = `Available Regions: ${result.data.join(', ')}`;
+                    resultDiv.className = 'results success';
+                } else {
+                    resultDiv.textContent = `Error: ${result.message}`;
+                    resultDiv.className = 'results error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `Network Error: ${error.message}`;
+                resultDiv.className = 'results error';
+            }
+        }
+
+        async function loadConfiguration() {
+            const region = document.getElementById('regionSelect').value;
+            const resultDiv = document.getElementById('configResult');
+            resultDiv.textContent = `Loading configuration for ${region.toUpperCase()}...`;
+            
+            try {
+                const response = await fetch(`${BASE_URL}/config/${region}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const config = result.data;
+                    const formattedConfig = Object.keys(config)
+                        .sort()
+                        .map(key => `${key}: ${config[key]}`)
+                        .join('\\n');
+                    
+                    resultDiv.textContent = `Configuration for ${region.toUpperCase()}:\\n\\n${formattedConfig}`;
+                    resultDiv.className = 'results success';
+                } else {
+                    resultDiv.textContent = `Error: ${result.message}`;
+                    resultDiv.className = 'results error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `Network Error: ${error.message}`;
+                resultDiv.className = 'results error';
+            }
+        }
+
+        async function testPipelineExecution() {
+            const region = document.getElementById('pipelineRegion').value;
+            const resultDiv = document.getElementById('pipelineResult');
+            resultDiv.textContent = `Executing test pipeline for ${region.toUpperCase()}...`;
+            
+            try {
+                const requestBody = {
+                    region: region,
+                    server: `${region}-server`,
+                    database: `${region}_database`,
+                    hostname: `${region}-host.example.com`,
+                    warehouse: 'FLYWAY_WH',
+                    username: 'testuser',
+                    ariaUserName: 'aria-test',
+                    ariaUserPassword: 'test-pass',
+                    siteCode: 'SC001',
+                    pipelineName: 'data-ingestion-pipeline',
+                    executionMode: 'standard',
+                    timeout: 60,
+                    retryCount: 3,
+                    priority: 'normal',
+                    notifications: 'enabled'
+                };
+
+                const response = await fetch(`${BASE_URL}/execute`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    resultDiv.textContent = `Pipeline Execution Success!\\n\\nRun ID: ${data.runId}\\nPipeline: ${data.pipelineName}\\nStatus: ${data.status}\\nRegion: ${data.region}\\nMessage: ${data.message}`;
+                    resultDiv.className = 'results success';
+                } else {
+                    resultDiv.textContent = `Error: ${result.message}`;
+                    resultDiv.className = 'results error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `Network Error: ${error.message}`;
+                resultDiv.className = 'results error';
+            }
+        }
+    </script>
+</body>
+</html>

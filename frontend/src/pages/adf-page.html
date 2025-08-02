@@ -54,7 +54,7 @@
 
             <!-- Connection Configuration Form -->
             <div class="config-section">
-                <h2>Database Connection Configuration</h2>
+                <h2>Database Configuration</h2>
                 <form id="adfConfigForm" onsubmit="handleADFSubmit(event)">
                     <div class="form-grid">
                         <div class="form-group">
@@ -92,36 +92,6 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="hostname">Hostname <span class="required">*</span></label>
-                            <input type="text" id="hostname" name="hostname" placeholder="e.g., server.domain.com, 192.168.1.100" required>
-                            <small class="form-help">Server hostname or IP address</small>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="warehouse">Warehouse <span class="required">*</span></label>
-                            <input type="text" id="warehouse" name="warehouse" placeholder="e.g., FLYWAY_WH" value="FLYWAY_WH" required>
-                            <small class="form-help">Data warehouse for ADF operations</small>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="username">Ingestion Username <span class="required">*</span></label>
-                            <input type="text" id="username" name="username" placeholder="Ingestion username" required>
-                            <small class="form-help">Username for data ingestion process</small>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="ariaUserName">ARIA User Name <span class="required">*</span></label>
-                            <input type="text" id="ariaUserName" name="ariaUserName" placeholder="ARIA system username" required>
-                            <small class="form-help">Username for ARIA system access</small>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="ariaUserPassword">ARIA User Password <span class="required">*</span></label>
-                            <input type="password" id="ariaUserPassword" name="ariaUserPassword" placeholder="ARIA system password" required>
-                            <small class="form-help">Password for ARIA system authentication</small>
-                        </div>
-
-                        <div class="form-group">
                             <label for="siteCode">Site Code <span class="required">*</span></label>
                             <select id="siteCode" name="siteCode" required>
                                 <option value="">Select site code...</option>
@@ -130,79 +100,72 @@
                         </div>
                     </div>
 
-                    <!-- Pipeline Selection -->
-                    <div class="pipeline-section">
-                        <h3>Pipeline Configuration</h3>
-                        <div class="form-group">
-                            <label for="pipelineName">Pipeline Name <span class="required">*</span></label>
-                            <select id="pipelineName" name="pipelineName" required>
-                                <option value="">Select a pipeline</option>
-                                <option value="data-ingestion-pipeline">Data Ingestion Pipeline</option>
-                                <option value="etl-transformation-pipeline">ETL Transformation Pipeline</option>
-                                <option value="data-quality-pipeline">Data Quality Pipeline</option>
-                                <option value="incremental-load-pipeline">Incremental Load Pipeline</option>
-                                <option value="custom-pipeline">Custom Pipeline</option>
-                            </select>
-                        </div>
+                    <!-- Section Divider -->
+                    <div class="section-divider"></div>
 
-                        <div class="form-group" id="customPipelineGroup" style="display: none;">
-                            <label for="customPipelineName">Custom Pipeline Name</label>
-                            <input type="text" id="customPipelineName" name="customPipelineName" placeholder="Enter custom pipeline name">
-                        </div>
+                    <!-- Pipeline Parameters -->
+                    <div class="pipeline-parameters-section">
+                        <h3>Pipeline Parameters</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="isAuraStaging">Include Aura Staging</label>
+                                <select id="isAuraStaging" name="isAuraStaging">
+                                    <option value="1">Yes (1)</option>
+                                    <option value="0">No (0)</option>
+                                </select>
+                                <small class="form-help">Enable Aura staging component</small>
+                            </div>
 
-                        <div class="form-group">
-                            <label for="executionMode">Execution Mode</label>
-                            <select id="executionMode" name="executionMode">
-                                <option value="immediate">Immediate Execution</option>
-                                <option value="scheduled">Scheduled Execution</option>
-                                <option value="triggered">Event Triggered</option>
-                            </select>
-                        </div>
-                    </div>
+                            <div class="form-group">
+                                <label for="isACDPStaging">Include ACDP Staging</label>
+                                <select id="isACDPStaging" name="isACDPStaging">
+                                    <option value="1">Yes (1)</option>
+                                    <option value="0">No (0)</option>
+                                </select>
+                                <small class="form-help">Enable ACDP staging component</small>
+                            </div>
 
-                    <!-- Advanced Options -->
-                    <div class="advanced-section">
-                        <button type="button" class="toggle-advanced" onclick="toggleAdvanced()">
-                            <span>Advanced Options</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="6,9 12,15 18,9"></polyline>
-                            </svg>
-                        </button>
-                        
-                        <div class="advanced-options" id="advancedOptions">
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label for="timeout">Timeout (minutes)</label>
-                                    <input type="number" id="timeout" name="timeout" value="60" min="1" max="1440">
-                                </div>
+                            <div class="form-group">
+                                <label for="isDW">Include Data Warehouse</label>
+                                <select id="isDW" name="isDW">
+                                    <option value="1">Yes (1)</option>
+                                    <option value="0">No (0)</option>
+                                </select>
+                                <small class="form-help">Enable Data Warehouse component</small>
+                            </div>
 
-                                <div class="form-group">
-                                    <label for="retryCount">Retry Count</label>
-                                    <input type="number" id="retryCount" name="retryCount" value="3" min="0" max="10">
-                                </div>
+                            <div class="form-group">
+                                <label for="auraForceFullMigration">Aura Force Full Migration</label>
+                                <select id="auraForceFullMigration" name="auraForceFullMigration">
+                                    <option value="0">No (0)</option>
+                                    <option value="1">Yes (1)</option>
+                                </select>
+                                <small class="form-help">Force full migration for Aura data</small>
+                            </div>
 
-                                <div class="form-group">
-                                    <label for="priority">Priority</label>
-                                    <select id="priority" name="priority">
-                                        <option value="normal">Normal</option>
-                                        <option value="high">High</option>
-                                        <option value="low">Low</option>
-                                    </select>
-                                </div>
+                            <div class="form-group">
+                                <label for="acdpForceFullMigration">ACDP Force Full Migration</label>
+                                <select id="acdpForceFullMigration" name="acdpForceFullMigration">
+                                    <option value="0">No (0)</option>
+                                    <option value="1">Yes (1)</option>
+                                </select>
+                                <small class="form-help">Force full migration for ACDP data</small>
+                            </div>
 
-                                <div class="form-group">
-                                    <label for="notifications">Email Notifications</label>
-                                    <input type="email" id="notifications" name="notifications" placeholder="notification@company.com">
-                                </div>
+                            <div class="form-group">
+                                <label for="dwForceFullMigration">DW Force Full Migration</label>
+                                <select id="dwForceFullMigration" name="dwForceFullMigration">
+                                    <option value="0">No (0)</option>
+                                    <option value="1">Yes (1)</option>
+                                </select>
+                                <small class="form-help">Force full migration for Data Warehouse</small>
                             </div>
                         </div>
                     </div>
 
                     <!-- Action Buttons -->
                     <div class="action-buttons">
-                        <button type="button" class="btn-secondary" onclick="testConnection()">Test Connection</button>
-                        <button type="button" class="btn-secondary" onclick="saveDraft()">Save as Draft</button>
-                        <button type="submit" class="btn-primary">Execute ADF Pipeline</button>
+                        <button type="submit" class="btn-primary">Trigger ADF Pipeline</button>
                     </div>
                 </form>
             </div>
@@ -241,6 +204,7 @@
     </div>
 
     <script src="../scripts/connection-helper.js"></script>
+    <script src="../scripts/adf-pipeline-executor.js"></script>
     <script src="../scripts/adf-script.js"></script>
 </body>
 </html>

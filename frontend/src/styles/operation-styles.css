@@ -166,6 +166,14 @@ body {
     margin: 24px 0 16px 0;
 }
 
+/* Section Divider */
+.section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #e9ecef 20%, #e9ecef 80%, transparent 100%);
+    margin: 32px 0;
+    opacity: 0.6;
+}
+
 /* Form Styles */
 .form-grid {
     display: grid;
@@ -233,55 +241,6 @@ body {
 .form-group textarea {
     resize: vertical;
     min-height: 100px;
-}
-
-/* Pipeline Section */
-.pipeline-section {
-    margin-top: 32px;
-    padding-top: 24px;
-    border-top: 1px solid #e9ecef;
-}
-
-.pipeline-section h3 {
-    color: #2c3e50;
-    margin-bottom: 20px;
-    font-size: 18px;
-    font-weight: 600;
-}
-
-/* Advanced Section */
-.advanced-section {
-    margin-top: 32px;
-    padding-top: 24px;
-    border-top: 1px solid #e9ecef;
-}
-
-.toggle-advanced {
-    background: none;
-    border: none;
-    color: #667eea;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    transition: color 0.3s ease;
-}
-
-.toggle-advanced:hover {
-    color: #5a6fd8;
-}
-
-.advanced-options {
-    display: none;
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid #f1f3f4;
-}
-
-.advanced-options.show {
-    display: block;
 }
 
 /* Connection Tabs */
@@ -408,58 +367,6 @@ body {
     font-size: 12px;
     color: #6c757d;
     display: block;
-}
-
-/* Advanced Options */
-.advanced-section {
-    margin-top: 32px;
-    border-top: 1px solid #e9ecef;
-    padding-top: 24px;
-}
-
-.toggle-advanced {
-    background: none;
-    border: none;
-    color: #667eea;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
-    transition: color 0.3s ease;
-}
-
-.toggle-advanced:hover {
-    color: #5a6fd8;
-}
-
-.toggle-advanced svg {
-    transition: transform 0.3s ease;
-}
-
-.toggle-advanced.active svg {
-    transform: rotate(180deg);
-}
-
-.advanced-options {
-    display: none;
-    animation: slideDown 0.3s ease;
-}
-
-.advanced-options.show {
-    display: block;
-}
-
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 /* Action Buttons */
@@ -798,12 +705,6 @@ body {
     .btn-primary,
     .btn-secondary {
         width: 100%;
-    }
-    
-    .pipeline-section,
-    .advanced-section {
-        margin-top: 24px;
-        padding-top: 20px;
     }
     
     .database-field-wrapper .input-group {

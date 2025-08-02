@@ -3,17 +3,20 @@ package com.datasyncerx.controller;
 import com.datasyncerx.dto.ApiResponse;
 import com.datasyncerx.service.DynamicConnectionManager;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ADF Controller for Azure Data Factory operations
@@ -28,6 +31,10 @@ public class ADFController {
 
     @Autowired
     private DynamicConnectionManager dynamicConnectionManager;
+
+    @Autowired
+    @Qualifier("environmentDataSources")
+    private Map<String, DataSource> environmentDataSources;
 
     @Value("${app.adf.config.server:variananalytics_eng.switzerland-north.azure.snowflakecomputing.com}")
     private String configServerUrl;
@@ -54,17 +61,38 @@ public class ADFController {
     @PostMapping("/site-codes")
     public ResponseEntity<ApiResponse<List<String>>> fetchSiteCodes(@RequestBody SiteCodeRequest request) {
         try {
-            logger.info("Fetching site codes for tenant: {}", request.getTenantId());
+            logger.info("Fetching site codes for tenant: {} in region: {}", request.getTenantId(), request.getRegion());
 
-            // Create a temporary connection to ACDP_CONFIG_DB for the query
-            String connectionId = createTempConfigConnection();
+            // Determine which environment data source to use based on the region
+            String environmentKey = request.getRegion();
+            if (environmentKey == null || environmentKey.trim().isEmpty()) {
+                environmentKey = "dev"; // Default to DEV if no region specified
+                logger.warn("No region specified in request, defaulting to DEV environment");
+            } else {
+                environmentKey = environmentKey.toLowerCase(); // Convert to lowercase for consistency
+            }
+            
+            DataSource dataSource = environmentDataSources.get(environmentKey);
+            if (dataSource == null) {
+                throw new RuntimeException(environmentKey.toUpperCase() + " DataSource not available for ACDP_CONFIG_DB queries");
+            }
+            
+            logger.info("Using {} environment data source for site codes query", environmentKey.toUpperCase());
             
             List<String> siteCodes = new ArrayList<>();
             
-            try (Connection conn = dynamicConnectionManager.getConnection(connectionId)) {
+            try (Connection conn = dataSource.getConnection()) {
+                // Set the warehouse and database context for ACDP_CONFIG_DB queries
+                try (PreparedStatement warehouseStmt = conn.prepareStatement("USE WAREHOUSE " + configWarehouse)) {
+                    warehouseStmt.execute();
+                    logger.debug("Set warehouse to: {}", configWarehouse);
+                }
+                try (PreparedStatement databaseStmt = conn.prepareStatement("USE DATABASE " + configDatabase)) {
+                    databaseStmt.execute();
+                    logger.debug("Set database to: {}", configDatabase);
+                }
+                
                 try (PreparedStatement stmt = conn.prepareStatement(request.getQuery())) {
-                    stmt.setString(1, request.getTenantId());
-                    
                     try (ResultSet rs = stmt.executeQuery()) {
                         while (rs.next()) {
                             String siteCode = rs.getString(1);
@@ -74,21 +102,18 @@ public class ADFController {
                         }
                     }
                 }
-            } finally {
-                // Clean up temporary connection
-                dynamicConnectionManager.removeConnection(connectionId);
             }
 
             ApiResponse<List<String>> response = new ApiResponse<>();
             response.setSuccess(true);
             response.setData(siteCodes);
-            response.setMessage("Site codes fetched successfully");
+            response.setMessage("Site codes fetched successfully from " + environmentKey.toUpperCase() + " environment");
 
-            logger.info("Found {} site codes for tenant: {}", siteCodes.size(), request.getTenantId());
+            logger.info("Found {} site codes for tenant: {} in {} environment", siteCodes.size(), request.getTenantId(), environmentKey.toUpperCase());
             return ResponseEntity.ok(response);
 
         } catch (Exception e) {
-            logger.error("Site code fetch failed for tenant {}: {}", request.getTenantId(), e.getMessage());
+            logger.error("Site code fetch failed for tenant {} in region {}: {}", request.getTenantId(), request.getRegion(), e.getMessage());
 
             ApiResponse<List<String>> response = new ApiResponse<>();
             response.setSuccess(false);
@@ -121,10 +146,14 @@ public class ADFController {
      */
     public static class SiteCodeRequest {
         private String tenantId;
+        private String region;
         private String query;
 
         public String getTenantId() { return tenantId; }
         public void setTenantId(String tenantId) { this.tenantId = tenantId; }
+
+        public String getRegion() { return region; }
+        public void setRegion(String region) { this.region = region; }
 
         public String getQuery() { return query; }
         public void setQuery(String query) { this.query = query; }

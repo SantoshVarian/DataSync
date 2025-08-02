@@ -8,6 +8,8 @@ let currentUser = {
 
 let snowflakeConfig = {};
 let currentTab = 'connection';
+let regionConfigurations = {}; // Store configurations for each region
+
 let tasks = [
     {
         id: 'task_1',
@@ -65,6 +67,68 @@ let tasks = [
     }
 ];
 
+// Configuration Management Functions
+async function loadRegionConfiguration(region) {
+    try {
+        console.log('📋 DV-ETL: Loading configuration for region:', region);
+        
+        const response = await fetch(`http://localhost:8080/api/adf/pipeline/config/${region.toLowerCase()}`);
+        
+        if (!response.ok) {
+            throw new Error(`Failed to load configuration: ${response.status} ${response.statusText}`);
+        }
+        
+        const result = await response.json();
+        if (!result.success) {
+            throw new Error(`Configuration error: ${result.message}`);
+        }
+        
+        console.log('✅ DV-ETL: Configuration loaded for region:', region, result.data);
+        regionConfigurations[region] = result.data;
+        return result.data;
+        
+    } catch (error) {
+        console.error('❌ DV-ETL: Failed to load configuration for region:', region, error);
+        return null;
+    }
+}
+
+async function loadAllRegionConfigurations() {
+    try {
+        console.log('📋 DV-ETL: Loading configurations for all regions...');
+        
+        const response = await fetch('http://localhost:8080/api/adf/pipeline/regions');
+        
+        if (!response.ok) {
+            throw new Error(`Failed to load regions: ${response.status} ${response.statusText}`);
+        }
+        
+        const result = await response.json();
+        if (!result.success) {
+            throw new Error(`Regions error: ${result.message}`);
+        }
+        
+        console.log('✅ DV-ETL: Available regions loaded:', result.data);
+        
+        // Load configuration for each region
+        for (const region of result.data) {
+            await loadRegionConfiguration(region);
+        }
+        
+        console.log('✅ DV-ETL: All region configurations loaded');
+        return result.data;
+        
+    } catch (error) {
+        console.error('❌ DV-ETL: Failed to load region configurations:', error);
+        // Return default regions as fallback
+        return ['dev', 'stg', 'qa'];
+    }
+}
+
+function getRegionConfiguration(region) {
+    return regionConfigurations[region.toLowerCase()] || null;
+}
+
 // Initialize page when loaded
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 DOMContentLoaded fired - initializing DV-ETL page');
@@ -72,6 +136,12 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeEventListeners();
     updateTasksTable();
     setupGlobalConnectionListener();
+    
+    // Load region configurations
+    loadAllRegionConfigurations().then(() => {
+        console.log('📋 DV-ETL: Region configurations loaded during initialization');
+    });
+    
     console.log('✅ DV-ETL page initialization complete');
 });
 

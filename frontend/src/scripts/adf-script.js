@@ -7,7 +7,6 @@ let currentUser = {
 };
 
 let connectionConfig = {};
-let isAdvancedVisible = false;
 
 // Initialize page when loaded
 document.addEventListener('DOMContentLoaded', function() {
@@ -15,25 +14,21 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeEventListeners();
     setupGlobalConnectionListener();
     
-    // Setup ingestion username change handling with a slight delay
-    setTimeout(setupIngestionUsernameChangeHandling, 500);
+    // Initialize ADF Pipeline Executor
+    if (window.ADFPipelineExecutor && window.ADFPipelineExecutor.initialize) {
+        window.ADFPipelineExecutor.initialize();
+    }
 });
 
 // Initialize event listeners
 function initializeEventListeners() {
-    // Pipeline name change handler
-    const pipelineSelect = document.getElementById('pipelineName');
-    if (pipelineSelect) {
-        pipelineSelect.addEventListener('change', handlePipelineChange);
-    }
-    
     // Region change handler
     const regionSelect = document.getElementById('region');
     if (regionSelect) {
         regionSelect.addEventListener('change', handleRegionChange);
     }
     
-    // Database change handler for automatic ingestion username population
+    // Database change handler for site code fetching
     const databaseSelect = document.getElementById('database');
     if (databaseSelect && !window.adfDatabaseChangeHandlerAttached) {
         console.log('✅ ADF: Database select found, adding event listener');
@@ -300,37 +295,28 @@ function refreshDatabaseList() {
         });
 }
 
-// Handle database selection change - Auto-populate ingestion username and fetch site codes
+// Handle database selection change - Fetch site codes for selected tenant
 function handleDatabaseChange(event) {
     console.log('🔍 ADF: Database change detected:', event.target.value);
     console.log('🔍 ADF: Event type:', event.type, 'Target:', event.target.id);
     
     const selectedDatabase = event.target.value;
-    const ingestionUsernameField = document.querySelector('input[name="username"]');
     const siteCodeField = document.getElementById('siteCode');
     
     console.log('🔍 ADF: Selected database:', selectedDatabase);
-    console.log('🔍 ADF: Ingestion username field found:', !!ingestionUsernameField);
     console.log('🔍 ADF: Site code field found:', !!siteCodeField);
     console.log('🔍 ADF: Site code field tag:', siteCodeField ? siteCodeField.tagName : 'null');
     
     if (!selectedDatabase) {
-        console.log('⚠️ ADF: Database cleared - resetting fields');
-        if (ingestionUsernameField) {
-            ingestionUsernameField.value = '';
-            ingestionUsernameField.style.backgroundColor = '';
-            ingestionUsernameField.style.border = '';
-            ingestionUsernameField.title = '';
-        }
+        console.log('⚠️ ADF: Database cleared - resetting site code field');
         if (siteCodeField) {
             resetSiteCodeField(siteCodeField);
         }
         return;
     }
     
-    if (!ingestionUsernameField || !siteCodeField) {
-        console.log('⚠️ ADF: Missing required fields');
-        console.log('⚠️ ADF: ingestionUsernameField:', !!ingestionUsernameField);
+    if (!siteCodeField) {
+        console.log('⚠️ ADF: Missing site code field');
         console.log('⚠️ ADF: siteCodeField:', !!siteCodeField);
         return;
     }
@@ -343,42 +329,19 @@ function handleDatabaseChange(event) {
     console.log('🔍 ADF: Pattern test result:', vmsPattern.test(selectedDatabase));
     
     if (match && match[1]) {
-        // Extract TENANTID and construct ingestion username: VMS_<TENANTID>_INGESTION_USER
+        // Extract TENANTID for site code fetching
         const tenantId = match[1];
-        const constructedUsername = `VMS_${tenantId}_INGESTION_USER`;
         
-        console.log('✅ ADF: Auto-populating ingestion username:', constructedUsername);
         console.log('🔍 ADF: Fetching site codes for tenant:', tenantId);
         
-        // Populate the ingestion username field using our tracking system
-        if (window.setADFIngestionUsernameValue) {
-            window.setADFIngestionUsernameValue(constructedUsername, true);
-        } else {
-            // Fallback if tracking not yet setup
-            ingestionUsernameField.value = constructedUsername;
-            ingestionUsernameField.style.backgroundColor = '#e8f5e8';
-            ingestionUsernameField.title = 'Auto-populated from VMS database selection';
-        }
-        
-        // Visual feedback
-        ingestionUsernameField.style.border = '2px solid #28a745';
-        ingestionUsernameField.style.transition = 'all 0.3s ease';
-        
         // Show notification
-        showNotification(`Ingestion username auto-populated for tenant: ${tenantId}`, 'success');
-        
-        // Remove visual feedback after 2 seconds
-        setTimeout(() => {
-            ingestionUsernameField.style.backgroundColor = '';
-            ingestionUsernameField.style.border = '';
-            ingestionUsernameField.title = '';
-        }, 2000);
+        showNotification(`Loading site codes for tenant: ${tenantId}`, 'success');
         
         // Fetch site codes for this tenant
         console.log('🚀 ADF: About to call fetchSiteCodesForTenant...');
         fetchSiteCodesForTenant(tenantId, siteCodeField);
         
-        console.log(`ADF: Auto-populated ingestion username: ${constructedUsername} for database: ${selectedDatabase}`);
+        console.log(`ADF: Processing database selection: ${selectedDatabase} for tenant: ${tenantId}`);
         
     } else {
         console.log('⚠️ ADF: Database does not match VMS pattern:', selectedDatabase);
@@ -406,9 +369,17 @@ async function fetchSiteCodesForTenant(tenantId, siteCodeField) {
     try {
         console.log('🔍 ADF: Fetching site codes for tenant:', tenantId);
         
+        // Get the currently selected region
+        const selectedRegion = getSelectedRegion();
+        if (!selectedRegion) {
+            throw new Error('Please select a region first');
+        }
+        
+        console.log('🔍 ADF: Using region for site codes query:', selectedRegion);
+        
         // Show loading state in site code field
         setSiteCodeLoading(siteCodeField, true);
-        showNotification('🔍 Fetching site codes...', 'info');
+        showNotification(`🔍 Fetching site codes from ${selectedRegion} environment...`, 'info');
         
         // FOR TESTING: Add a mock response first
         console.log('🔍 ADF: Testing with mock data first...');
@@ -427,13 +398,15 @@ async function fetchSiteCodesForTenant(tenantId, siteCodeField) {
             return;
         }
         
-        const response = await fetch('http://127.0.0.1:8080/api/adf/site-codes', {
+        const response = await fetch('http://localhost:8080/api/adf/site-codes', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
             },
             body: JSON.stringify({
                 tenantId: tenantId,
+                region: selectedRegion, // Pass the selected region to backend
                 query: `SELECT TENANTID FROM ACDP_CONFIG_DB.CNFG.TENANTINFO WHERE ENTERPRISETENANTID = '${tenantId.toLowerCase()}'`
             })
         });
@@ -451,7 +424,7 @@ async function fetchSiteCodesForTenant(tenantId, siteCodeField) {
         
         if (result.success && result.data && Array.isArray(result.data)) {
             populateSiteCodeDropdown(siteCodeField, result.data, tenantId);
-            showNotification(`✅ Found ${result.data.length} site code(s) for tenant: ${tenantId}`, 'success');
+            showNotification(`✅ Found ${result.data.length} site code(s) for tenant: ${tenantId} in ${selectedRegion} environment`, 'success');
         } else {
             throw new Error(result.message || 'No site codes found');
         }
@@ -595,63 +568,6 @@ function setSiteCodeLoading(siteCodeField, isLoading) {
     }
 }
 
-// Setup ingestion username change tracking
-function setupIngestionUsernameChangeHandling() {
-    const ingestionUsernameField = document.querySelector('input[name="username"]');
-    if (!ingestionUsernameField) {
-        console.warn('⚠️ ADF: Ingestion username field not found for change handling');
-        return;
-    }
-    
-    let lastKnownValue = ingestionUsernameField.value;
-    let isAutoPopulated = false;
-    
-    // Track when username is auto-populated
-    const originalSetValue = function(value, isAuto = false) {
-        ingestionUsernameField.value = value;
-        lastKnownValue = value;
-        isAutoPopulated = isAuto;
-        
-        if (isAuto) {
-            // Add visual indicator for auto-populated value
-            ingestionUsernameField.style.backgroundColor = '#e8f5e8';
-            ingestionUsernameField.title = 'Auto-populated from VMS database selection';
-        } else {
-            ingestionUsernameField.style.backgroundColor = '';
-            ingestionUsernameField.title = '';
-        }
-    };
-    
-    // Monitor for manual changes
-    ingestionUsernameField.addEventListener('input', function(event) {
-        const currentValue = event.target.value;
-        
-        if (currentValue !== lastKnownValue) {
-            console.log('👤 ADF: Manual ingestion username change detected:', { 
-                from: lastKnownValue, 
-                to: currentValue,
-                wasAutoPopulated: isAutoPopulated
-            });
-            
-            // Show notification if this was an auto-populated value being changed
-            if (isAutoPopulated) {
-                showNotification('✏️ Ingestion username manually modified - will use custom value', 'info');
-            }
-            
-            // Remove auto-populated styling
-            event.target.style.backgroundColor = '';
-            event.target.title = '';
-            isAutoPopulated = false;
-            lastKnownValue = currentValue;
-        }
-    });
-    
-    // Override the auto-population to use our tracking
-    window.setADFIngestionUsernameValue = originalSetValue;
-    
-    console.log('✅ ADF: Ingestion username change handling setup complete');
-}
-
 // Setup global connection listener for ADF
 function setupGlobalConnectionListener() {
     if (window.connectionHelper) {
@@ -738,19 +654,6 @@ function updateUserDisplay() {
 }
 
 // Handle pipeline selection change  
-function handlePipelineChange() {
-    const pipelineSelect = document.getElementById('pipelineName');
-    const customGroup = document.getElementById('customPipelineGroup');
-    
-    if (pipelineSelect.value === 'custom-pipeline') {
-        customGroup.style.display = 'block';
-        document.getElementById('customPipelineName').required = true;
-    } else {
-        customGroup.style.display = 'none';
-        document.getElementById('customPipelineName').required = false;
-    }
-}
-
 // Validate individual field
 function validateField(event) {
     const field = event.target;
@@ -777,78 +680,8 @@ function validateField(event) {
     return true;
 }
 
-// Toggle advanced options
-function toggleAdvanced() {
-    const advancedOptions = document.getElementById('advancedOptions');
-    const toggleButton = document.querySelector('.toggle-advanced');
-    
-    isAdvancedVisible = !isAdvancedVisible;
-    
-    if (isAdvancedVisible) {
-        advancedOptions.classList.add('show');
-        toggleButton.classList.add('active');
-    } else {
-        advancedOptions.classList.remove('show');
-        toggleButton.classList.remove('active');
-    }
-}
-
-// Test database connection
-async function testConnection() {
-    const formData = getFormData();
-    
-    if (!validateConnectionFields(formData)) {
-        return;
-    }
-    
-    showModal('Testing Connection...', 'Validating database connection parameters');
-    displayConnectionStatus('Testing', 'Attempting to connect...');
-    
-    try {
-        // Use the connection helper to test connection
-        const result = await window.connectionHelper.testConnection(formData);
-        hideModal();
-        
-        if (result.success) {
-            showNotification('Connection test successful!', 'success');
-            displayConnectionStatus('Connected', `Successfully connected to ${formData.region} environment`);
-        } else {
-            showNotification(`Connection test failed: ${result.error}`, 'error');
-            displayConnectionStatus('Failed', result.error);
-        }
-    } catch (error) {
-        hideModal();
-        console.error('Connection test error:', error);
-        showNotification('Connection test failed: Unable to reach server', 'error');
-        displayConnectionStatus('Error', 'Unable to reach server');
-    }
-}
-
-// Save configuration as draft
-function saveDraft() {
-    const formData = getFormData();
-    
-    // Save to localStorage
-    localStorage.setItem('adf_draft_config', JSON.stringify({
-        ...formData,
-        savedAt: new Date().toISOString()
-    }));
-    
-    showNotification('Configuration saved as draft', 'success');
-}
-
-// Load saved draft
-function loadDraft() {
-    const draft = localStorage.getItem('adf_draft_config');
-    if (draft) {
-        const config = JSON.parse(draft);
-        populateForm(config);
-        showNotification('Draft configuration loaded', 'success');
-    }
-}
-
 // Handle form submission
-function handleADFSubmit(event) {
+async function handleADFSubmit(event) {
     event.preventDefault();
     
     const formData = getFormData();
@@ -860,57 +693,61 @@ function handleADFSubmit(event) {
     // Store configuration
     connectionConfig = formData;
     
-    // Show execution modal
-    showModal('Executing ADF Pipeline...', 'Initializing Azure Data Factory pipeline execution');
+    console.log('🚀 ADF: Form submitted, executing pipeline...');
     
-    // Simulate pipeline execution with progress
-    simulateExecution();
+    // Use the new ADF Pipeline Executor
+    if (window.ADFPipelineExecutor) {
+        const result = await window.ADFPipelineExecutor.execute(formData);
+        
+        if (result.success) {
+            console.log('✅ ADF: Pipeline execution completed successfully');
+        } else {
+            console.error('❌ ADF: Pipeline execution failed:', result.error);
+        }
+    } else {
+        console.error('❌ ADF: Pipeline executor not loaded, falling back to simulation');
+        // Fallback to original simulation
+        showModal('Executing ADF Pipeline...', 'Initializing Azure Data Factory pipeline execution');
+        simulateExecution();
+    }
 }
 
 // Get form data
 function getFormData() {
+    const database = document.getElementById('database').value;
+    
+    // Extract tenant ID from database name (VMS_<TENANTID>_DB pattern)
+    let tenantId = 'DEFAULT';
+    if (database) {
+        const match = database.match(/^VMS_([^_]+)_DB$/);
+        if (match) {
+            tenantId = match[1];
+            console.log('🔍 ADF: Extracted tenant ID from database:', tenantId);
+        } else {
+            console.log('⚠️ ADF: Database does not follow VMS_<TENANTID>_DB pattern, using DEFAULT');
+        }
+    }
+    
     return {
         region: document.getElementById('region').value,
         server: document.getElementById('server').value,
-        database: document.getElementById('database').value,
-        hostname: document.getElementById('hostname').value,
-        warehouse: document.getElementById('warehouse').value,
-        username: document.getElementById('username').value,
-        ariaUserName: document.getElementById('ariaUserName').value,
-        ariaUserPassword: document.getElementById('ariaUserPassword').value,
+        database: database,
         siteCode: document.getElementById('siteCode').value,
-        pipelineName: document.getElementById('pipelineName').value,
-        customPipelineName: document.getElementById('customPipelineName').value,
-        executionMode: document.getElementById('executionMode').value,
-        timeout: document.getElementById('timeout').value,
-        retryCount: document.getElementById('retryCount').value,
-        priority: document.getElementById('priority').value,
-        notifications: document.getElementById('notifications').value
+        tenantId: tenantId, // Include extracted tenant ID
+        
+        // ADF pipeline parameters
+        isAuraStaging: document.getElementById('isAuraStaging').value,
+        isACDPStaging: document.getElementById('isACDPStaging').value,
+        isDW: document.getElementById('isDW').value,
+        auraForceFullMigration: document.getElementById('auraForceFullMigration').value,
+        acdpForceFullMigration: document.getElementById('acdpForceFullMigration').value,
+        dwForceFullMigration: document.getElementById('dwForceFullMigration').value
     };
 }
 
 // Validate form
 function validateForm(data) {
-    const requiredFields = ['server', 'database', 'hostname', 'username', 'pipelineName'];
-    
-    for (let field of requiredFields) {
-        if (!data[field]) {
-            showNotification(`Please fill in the ${field} field`, 'error');
-            return false;
-        }
-    }
-    
-    if (data.pipelineName === 'custom-pipeline' && !data.customPipelineName) {
-        showNotification('Please enter the custom pipeline name', 'error');
-        return false;
-    }
-    
-    return true;
-}
-
-// Validate connection fields only
-function validateConnectionFields(data) {
-    const requiredFields = ['region', 'server', 'database', 'hostname', 'warehouse', 'username', 'ariaUserName', 'ariaUserPassword', 'siteCode'];
+    const requiredFields = ['server', 'database', 'siteCode'];
     
     for (let field of requiredFields) {
         if (!data[field]) {
@@ -919,11 +756,25 @@ function validateConnectionFields(data) {
                 case 'siteCode':
                     fieldName = 'site code';
                     break;
-                case 'ariaUserName':
-                    fieldName = 'ARIA user name';
-                    break;
-                case 'ariaUserPassword':
-                    fieldName = 'ARIA user password';
+            }
+            showNotification(`Please fill in the ${fieldName} field`, 'error');
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+// Validate connection fields only
+function validateConnectionFields(data) {
+    const requiredFields = ['region', 'server', 'database', 'siteCode'];
+    
+    for (let field of requiredFields) {
+        if (!data[field]) {
+            let fieldName = field;
+            switch(field) {
+                case 'siteCode':
+                    fieldName = 'site code';
                     break;
             }
             showNotification(`Please fill in the ${fieldName} field`, 'error');
@@ -1145,20 +996,3 @@ function addActivityToHistory(operation, details, status) {
     
     localStorage.setItem('activityHistory', JSON.stringify(history));
 }
-
-// Initialize page with any saved drafts
-document.addEventListener('DOMContentLoaded', function() {
-    // Check if there's a saved draft
-    const draft = localStorage.getItem('adf_draft_config');
-    if (draft) {
-        const config = JSON.parse(draft);
-        const savedTime = new Date(config.savedAt).toLocaleString();
-        
-        // Show option to load draft
-        setTimeout(function() {
-            if (confirm(`Found a saved draft from ${savedTime}. Would you like to load it?`)) {
-                loadDraft();
-            }
-        }, 1000);
-    }
-});
